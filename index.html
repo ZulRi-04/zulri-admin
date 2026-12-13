@@ -23,7 +23,7 @@
 .install-btn:active{transform:scale(.96)}
 .install-btn:disabled{opacity:.4;cursor:not-allowed}
 .install-hint{color:var(--text-muted);font-size:.85rem;margin-top:24px;max-width:320px;line-height:1.4}
-.admin-header{padding:20px var(--pad);border-bottom:1px solid var(--border);background:var(--bg-soft)}
+.admin-header{padding:20px var(--pad);border-bottom:1px solid var(--border);background:var(--bg-soft);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .admin-title{font-size:1.5rem;font-weight:700;margin-bottom:4px}
 .admin-subtitle{color:var(--text-soft);font-size:.9rem}
 .admin-content{padding:24px var(--pad);max-width:800px;margin:0 auto}
@@ -53,6 +53,8 @@
 .token-prompt{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px;text-align:center}
 .token-prompt h3{margin-bottom:12px}
 .token-prompt input{width:100%;padding:12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;margin-bottom:12px}
+.change-token-btn{background:transparent;border:1px solid var(--border-strong);color:var(--text-soft);padding:8px 14px;border-radius:980px;font-size:.8rem;cursor:pointer;font-family:inherit;transition:all .3s}
+.change-token-btn:hover{color:var(--text);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -68,16 +70,20 @@
 <div id="app-content" hidden>
 
 <header class="admin-header">
-  <h1 class="admin-title">⚙️ ZulRi Admin</h1>
-  <p class="admin-subtitle">Gestiona tu catálogo</p>
+  <div>
+    <h1 class="admin-title">⚙️ ZulRi Admin</h1>
+    <p class="admin-subtitle">Gestiona tu catálogo</p>
+  </div>
+  <button class="change-token-btn" id="change-token-btn">🔑 Cambiar token</button>
 </header>
 
 <main class="admin-content">
   <div id="token-section" class="token-prompt" hidden>
-    <h3>🔑 Primer uso: ingresa tu token de GitHub</h3>
+    <h3>🔑 Ingresa tu token de GitHub</h3>
     <p class="muted" style="margin-bottom:16px;font-size:.9rem">Ve a GitHub → Settings → Developer Settings → Personal Access Tokens → Generate new token (scope: repo)</p>
-    <input type="password" id="gh-token" placeholder="github_pat_...">
-    <button class="btn oro" id="save-token">Guardar</button>
+    <input type="password" id="gh-token" placeholder="github_pat_... o ghp_...">
+    <button class="btn oro" id="save-token">Validar y Guardar</button>
+    <div id="token-status"></div>
   </div>
 
   <div id="admin-interface" hidden>
@@ -160,6 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const adminInterface = document.getElementById('admin-interface');
   const ghTokenInput = document.getElementById('gh-token');
   const saveTokenBtn = document.getElementById('save-token');
+  const changeTokenBtn = document.getElementById('change-token-btn');
   const formTitle = document.getElementById('form-title');
   const editIdInput = document.getElementById('edit-id');
   const prodName = document.getElementById('prod-name');
@@ -174,24 +181,87 @@ document.addEventListener('DOMContentLoaded', function() {
   const cancelEditBtn = document.getElementById('cancel-edit');
   const productList = document.getElementById('product-list');
   const productStatus = document.getElementById('product-status');
+  const tokenStatus = document.getElementById('token-status');
 
-  function checkToken() {
-    if (!authToken) {
-      if (tokenSection) tokenSection.hidden = false;
-      if (adminInterface) adminInterface.hidden = true;
-    } else {
+  // Validar token contra la API de GitHub
+  async function validateToken(token) {
+    try {
+      const response = await fetch('https://api.github.com/user', {
+        headers: { 'Authorization': 'token ' + token }
+      });
+      if (response.status === 401) return { valid: false, message: 'Token inválido. Verifica que sea correcto.' };
+      if (!response.ok) return { valid: false, message: 'Error de conexión. Intenta de nuevo.' };
+      const data = await response.json();
+      return { valid: true, message: '✓ Token válido. Bienvenido, ' + data.login + '.' };
+    } catch (error) {
+      return { valid: false, message: 'Error de red. Verifica tu conexión.' };
+    }
+  }
+
+  function showTokenStatus(message, type) {
+    if (!tokenStatus) return;
+    tokenStatus.className = 'status-msg ' + type;
+    tokenStatus.textContent = message;
+    setTimeout(() => { tokenStatus.textContent = ''; tokenStatus.className = ''; }, 5000);
+  }
+
+  function showInterface(valid) {
+    if (valid) {
       if (tokenSection) tokenSection.hidden = true;
       if (adminInterface) adminInterface.hidden = false;
+    } else {
+      if (tokenSection) tokenSection.hidden = false;
+      if (adminInterface) adminInterface.hidden = true;
+    }
+  }
+
+  async function checkToken() {
+    if (!authToken) {
+      showInterface(false);
+      return;
+    }
+    // Validar token antes de mostrar el panel
+    const result = await validateToken(authToken);
+    if (result.valid) {
+      showInterface(true);
       loadProducts();
+    } else {
+      showInterface(false);
+      showTokenStatus(result.message, 'error');
     }
   }
 
   if (saveTokenBtn) {
-    saveTokenBtn.addEventListener('click', () => {
-      authToken = ghTokenInput.value.trim();
-      if (!authToken) return;
-      localStorage.setItem('zulri_admin_token', authToken);
-      checkToken();
+    saveTokenBtn.addEventListener('click', async () => {
+      const token = ghTokenInput.value.trim();
+      if (!token) {
+        showTokenStatus('❌ Escribe un token', 'error');
+        return;
+      }
+      saveTokenBtn.disabled = true;
+      saveTokenBtn.textContent = '⏳ Validando...';
+      const result = await validateToken(token);
+      saveTokenBtn.disabled = false;
+      saveTokenBtn.textContent = 'Validar y Guardar';
+      if (result.valid) {
+        authToken = token;
+        localStorage.setItem('zulri_admin_token', authToken);
+        showTokenStatus(result.message, 'success');
+        setTimeout(() => {
+          showInterface(true);
+          loadProducts();
+        }, 1500);
+      } else {
+        showTokenStatus(result.message, 'error');
+      }
+    });
+  }
+
+  if (changeTokenBtn) {
+    changeTokenBtn.addEventListener('click', () => {
+      showInterface(false);
+      ghTokenInput.value = authToken;
+      showTokenStatus('Ingresa el nuevo token y dale a Guardar', 'success');
     });
   }
 
@@ -209,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
       });
       if (!response.ok) throw new Error('Error al cargar');
       const data = await response.json();
-      const raw = atob(data.content);
+      const raw = decodeURIComponent(escape(atob(data.content)));
       const clean = raw.replace(/^\uFEFF/, '').replace(/^\s+/, '');
       const json = JSON.parse(clean);
       products = json.productos || [];
