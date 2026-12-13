@@ -439,44 +439,68 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+      let isSaving = false;
+
   async function saveProducts() {
-    try {
-      // Obtener SHA fresco justo antes del PUT
-      const getResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json?ref=' + CONFIG.branch, {
-        headers: { 'Authorization': 'token ' + authToken }
-      });
-      if (!getResponse.ok) throw new Error('No se pudo obtener el archivo');
-      const getData = await getResponse.json();
-      const sha = getData.sha;
-      
-      const content = JSON.stringify({
-        tienda: { nombre: "ZulRi Supermarket", eslogan: "Electrodomésticos y más, con entrega en Guanajay y Artemisa", whatsapp: "5353745048", ubicacion: "Guanajay, Artemisa - Domicilio y recogida", horario: "Lunes a Sábado - 9:00 am a 6:00 pm", tasa_cup: 0 },
-        productos: products
-      }, null, 2);
-      const encoded = btoa(unescape(encodeURIComponent(content)));
-      
-      const putResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json', {
-        method: 'PUT', headers: { 'Authorization': 'token ' + authToken, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Actualización desde panel admin', content: encoded, sha: sha, branch: CONFIG.branch })
-      });
-      
-      if (putResponse.status === 409) {
-        // Conflicto: reintentar con SHA nuevo
-        throw new Error('Conflicto, reintentando...');
-      }
-      if (!putResponse.ok) throw new Error('Error al guardar');
-      
-      showStatus('✓ Guardado. Los cambios aparecen en la web del cliente en ~1 minuto.', 'success');
-      renderProductList();
-    } catch (error) {
-      if (error.message.includes('Conflicto')) {
-        showStatus('⏳ Conflicto detectado, reintentando...', 'success');
-        setTimeout(() => saveProducts(), 1000);
-      } else {
-        showStatus('❌ Error: ' + error.message, 'error');
-        console.error(error);
+    if (isSaving) {
+      showStatus('⏳ Esperando operación anterior...', 'success');
+      setTimeout(() => saveProducts(), 500);
+      return;
+    }
+    isSaving = true;
+
+    const maxRetries = 3;
+    let attempt = 0;
+    let lastError = null;
+
+    while (attempt < maxRetries) {
+      attempt++;
+      try {
+        // Obtener SHA fresco en cada intento
+        const getResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json?ref=' + CONFIG.branch, {
+          headers: { 'Authorization': 'token ' + authToken }
+        });
+        if (!getResponse.ok) throw new Error('No se pudo obtener el archivo');
+        const getData = await getResponse.json();
+        const sha = getData.sha;
+
+        const content = JSON.stringify({
+          tienda: { nombre: "ZulRi Supermarket", eslogan: "Electrodomésticos y más, con entrega en Guanajay y Artemisa", whatsapp: "5353745048", ubicacion: "Guanajay, Artemisa - Domicilio y recogida", horario: "Lunes a Sábado - 9:00 am a 6:00 pm", tasa_cup: 0 },
+          productos: products
+        }, null, 2);
+        const encoded = btoa(unescape(encodeURIComponent(content)));
+
+        const putResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json', {
+          method: 'PUT', headers: { 'Authorization': 'token ' + authToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'Actualización desde panel admin', content: encoded, sha: sha, branch: CONFIG.branch })
+        });
+
+        if (putResponse.status === 409) {
+          throw new Error('Conflicto de versión');
+        }
+        if (!putResponse.ok) {
+          const errData = await putResponse.json().catch(() => ({}));
+          throw new Error(errData.message || 'Error ' + putResponse.status);
+        }
+
+        showStatus('✓ Guardado. Los cambios aparecen en la web del cliente en ~1 minuto.', 'success');
+        renderProductList();
+        isSaving = false;
+        return; // Éxito, salir
+      } catch (error) {
+        lastError = error;
+        if (error.message.includes('Conflicto') && attempt < maxRetries) {
+          showStatus('⏳ Conflicto, reintento ' + attempt + '/' + maxRetries + '...', 'success');
+          await new Promise(r => setTimeout(r, 1500));
+        } else {
+          break;
+        }
       }
     }
+
+    isSaving = false;
+    showStatus('❌ Error al guardar: ' + (lastError ? lastError.message : 'desconocido'), 'error');
+    console.error(lastError);
   }
 
   checkToken();
