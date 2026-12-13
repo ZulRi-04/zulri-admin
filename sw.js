@@ -1,14 +1,10 @@
-const CACHE_NAME = 'zulri-v8';
+const CACHE_NAME = 'zulri-admin-v1';
 const urlsToCache = [
   './',
   './index.html',
-  './admin/index.html',
-  './admin/manifest.json',
-  './css/styles.css?v=16',
-  './js/app.js?v=16',
-  './js/admin.js?v=16',
-  './data/products.json',
   './manifest.json',
+  './css/styles.css?v=16',
+  './js/admin.js?v=16',
   './logo.png'
 ];
 self.addEventListener('install', event => {

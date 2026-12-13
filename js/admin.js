@@ -61,7 +61,8 @@ document.addEventListener('DOMContentLoaded', function() {
       });
       if (!response.ok) throw new Error('Error al cargar');
       const data = await response.json();
-      const json = JSON.parse(atob(data.content));
+      const raw = atob(data.content).replace(/^\uFEFF/, '');
+const json = JSON.parse(raw);
       products = json.productos || [];
       renderProductList();
     } catch (error) {
