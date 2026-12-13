@@ -1,214 +1,183 @@
-/* ZulRi Admin — Panel simplificado (fotos como archivos reales) */
-document.addEventListener('DOMContentLoaded', function() {
-  'use strict';
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZulRi Admin</title>
+<meta name="theme-color" content="#0071e3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZulRi Admin">
+<link rel="manifest" href="/zulri-admin/manifest.json">
+<link rel="icon" href="/zulri-admin/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/zulri-admin/logo.png">
+<link rel="stylesheet" href="/zulri-admin/css/styles.css?v=17">
+<style>
+.install-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
+.install-screen.hidden{display:none}
+.install-logo{width:120px;height:120px;margin-bottom:36px;border-radius:28px;object-fit:cover;box-shadow:var(--shadow-lg)}
+.install-title{font-size:2.4rem;font-weight:700;color:var(--text);margin-bottom:14px;letter-spacing:-.02em}
+.install-sub{color:var(--text-soft);font-size:1.05rem;margin-bottom:48px;max-width:360px;line-height:1.5}
+.install-btn{background:var(--accent);color:#fff;border:0;border-radius:980px;padding:18px 48px;font-size:1.05rem;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 12px 40px rgba(0,113,227,.3);transition:all .3s ease}
+.install-btn:active{transform:scale(.96)}
+.install-btn:disabled{opacity:.4;cursor:not-allowed}
+.install-hint{color:var(--text-muted);font-size:.85rem;margin-top:24px;max-width:320px;line-height:1.4}
+.admin-header{padding:20px var(--pad);border-bottom:1px solid var(--border);background:var(--bg-soft)}
+.admin-title{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.admin-subtitle{color:var(--text-soft);font-size:.9rem}
+.admin-content{padding:24px var(--pad);max-width:800px;margin:0 auto}
+.product-form{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.85rem;font-weight:600;color:var(--text-soft);margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:12px 14px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;font-size:1rem;outline:none;transition:border-color .3s}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.image-preview{width:100%;max-width:300px;aspect-ratio:1/1;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:12px;display:flex;align-items:center;justify-content:center}
+.image-preview img{width:100%;height:100%;object-fit:cover}
+.image-preview svg{width:50%;height:50%;opacity:.3}
+.product-list{display:flex;flex-direction:column;gap:12px}
+.product-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}
+.product-thumb{width:60px;height:60px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--bg)}
+.product-thumb img{width:100%;height:100%;object-fit:cover}
+.product-thumb svg{width:100%;height:100%;opacity:.3}
+.product-info{flex:1;min-width:0}
+.product-info h4{font-size:1rem;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product-info p{font-size:.85rem;color:var(--text-soft);margin:0}
+.product-actions{display:flex;gap:8px}
+.btn-small{padding:8px 12px;font-size:.8rem;border-radius:980px}
+.status-msg{padding:12px 16px;border-radius:12px;margin-top:12px;font-size:.9rem}
+.status-msg.success{background:rgba(52,199,89,.1);color:var(--success);border:1px solid rgba(52,199,89,.3)}
+.status-msg.error{background:rgba(255,59,48,.1);color:var(--danger);border:1px solid rgba(255,59,48,.3)}
+.token-prompt{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px;text-align:center}
+.token-prompt h3{margin-bottom:12px}
+.token-prompt input{width:100%;padding:12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;margin-bottom:12px}
+</style>
+</head>
+<body>
 
-  const CONFIG = { user: 'ZulRi-04', repo: 'zulri-supermarket', branch: 'main' };
+<div class="install-screen" id="install-screen">
+  <img class="install-logo" src="/zulri-admin/logo.png" alt="ZulRi Admin">
+  <h1 class="install-title">ZulRi <span style="color:var(--accent)">Admin</span></h1>
+  <p class="install-sub">Panel de administración del catálogo</p>
+  <button class="install-btn" id="install-btn" disabled>⏳ Preparando instalación…</button>
+  <p class="install-hint" id="install-hint">Toca el botón para instalar la app en tu teléfono.</p>
+</div>
 
-  let products = [];
-  let currentImage = null; // dataURL (preview) o URL ya subida
-  let authToken = localStorage.getItem('zulri_admin_token') || '';
+<div id="app-content" hidden>
 
-  const tokenSection = document.getElementById('token-section');
-  const adminInterface = document.getElementById('admin-interface');
-  const ghTokenInput = document.getElementById('gh-token');
-  const saveTokenBtn = document.getElementById('save-token');
-  const formTitle = document.getElementById('form-title');
-  const editIdInput = document.getElementById('edit-id');
-  const prodName = document.getElementById('prod-name');
-  const prodPrice = document.getElementById('prod-price');
-  const prodOldPrice = document.getElementById('prod-old-price');
-  const prodCategory = document.getElementById('prod-category');
-  const prodAvailable = document.getElementById('prod-available');
-  const prodDesc = document.getElementById('prod-desc');
-  const prodImage = document.getElementById('prod-image');
-  const imagePreview = document.getElementById('image-preview');
-  const saveProductBtn = document.getElementById('save-product');
-  const cancelEditBtn = document.getElementById('cancel-edit');
-  const productList = document.getElementById('product-list');
-  const productStatus = document.getElementById('product-status');
+<header class="admin-header">
+  <h1 class="admin-title">⚙️ ZulRi Admin</h1>
+  <p class="admin-subtitle">Gestiona tu catálogo</p>
+</header>
 
-  function checkToken() {
-    if (!authToken) {
-      if (tokenSection) tokenSection.hidden = false;
-      if (adminInterface) adminInterface.hidden = true;
-    } else {
-      if (tokenSection) tokenSection.hidden = true;
-      if (adminInterface) adminInterface.hidden = false;
-      loadProducts();
-    }
-  }
+<main class="admin-content">
+  <div id="token-section" class="token-prompt" hidden>
+    <h3>🔑 Primer uso: ingresa tu token de GitHub</h3>
+    <p class="muted" style="margin-bottom:16px;font-size:.9rem">Ve a GitHub → Settings → Developer Settings → Personal Access Tokens → Generate new token (scope: repo)</p>
+    <input type="password" id="gh-token" placeholder="github_pat_...">
+    <button class="btn oro" id="save-token">Guardar</button>
+  </div>
 
-  if (saveTokenBtn) {
-    saveTokenBtn.addEventListener('click', () => {
-      authToken = ghTokenInput.value.trim();
-      if (!authToken) return;
-      localStorage.setItem('zulri_admin_token', authToken);
-      checkToken();
-    });
-  }
-
-  function showStatus(message, type) {
-    if (!productStatus) return;
-    productStatus.className = 'status-msg ' + type;
-    productStatus.textContent = message;
-    setTimeout(() => { productStatus.textContent = ''; productStatus.className = ''; }, 5000);
-  }
-
-  async function loadProducts() {
-    try {
-      const response = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/data/products.json?ref=${CONFIG.branch}`, {
-        headers: { 'Authorization': `token ${authToken}` }
-      });
-      if (!response.ok) throw new Error('Error al cargar');
-      const data = await response.json();
-      const raw = atob(data.content).replace(/^\uFEFF/, '');
-const json = JSON.parse(raw);
-      products = json.productos || [];
-      renderProductList();
-    } catch (error) {
-      if (productList) productList.innerHTML = '<p class="muted">Error al cargar. Verifica tu token.</p>';
-      console.error(error);
-    }
-  }
-
-  function renderProductList() {
-    if (!productList) return;
-    if (products.length === 0) { productList.innerHTML = '<p class="muted">No hay productos.</p>'; return; }
-    productList.innerHTML = products.map((p, i) => `
-      <div class="product-item">
-        <div class="product-thumb">
-          ${p.foto ? `<img src="${p.foto}" alt="${p.nombre}">` : '<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>'}
+  <div id="admin-interface" hidden>
+    <div class="product-form">
+      <h3 style="margin-bottom:16px" id="form-title">➕ Agregar Producto</h3>
+      <input type="hidden" id="edit-id">
+      <div class="form-group">
+        <label>Nombre del producto *</label>
+        <input type="text" id="prod-name" placeholder="Split Milexus 1 tonelada">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Precio (USD) *</label>
+          <input type="number" id="prod-price" placeholder="315" step="0.01" min="0">
         </div>
-        <div class="product-info">
-          <h4>${p.nombre}</h4>
-          <p>${p.precio} USD · ${p.categoria}</p>
-        </div>
-        <div class="product-actions">
-          <button class="btn azul btn-small" data-edit="${i}">✏️</button>
-          <button class="btn danger btn-small" data-delete="${i}">🗑</button>
+        <div class="form-group">
+          <label>Precio anterior (opcional)</label>
+          <input type="number" id="prod-old-price" placeholder="340" step="0.01" min="0">
         </div>
       </div>
-    `).join('');
-    productList.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => editProduct(parseInt(b.dataset.edit))));
-    productList.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => deleteProduct(parseInt(b.dataset.delete))));
-  }
+      <div class="form-row">
+        <div class="form-group">
+          <label>Categoría *</label>
+          <select id="prod-category">
+            <option value="">Selecciona...</option>
+            <option value="Climatización">Climatización</option>
+            <option value="Cocina">Cocina</option>
+            <option value="Refrigeración">Refrigeración</option>
+            <option value="Lavado">Lavado</option>
+            <option value="TV">TV</option>
+            <option value="Energía">Energía</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Disponible</label>
+          <select id="prod-available">
+            <option value="true">Sí</option>
+            <option value="false">No (Agotado)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea id="prod-desc" placeholder="Frío/calor, 220V. Consulta por instalación."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Foto del producto</label>
+        <input type="file" id="prod-image" accept="image/*">
+        <div class="image-preview" id="image-preview">
+          <svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:20px">
+        <button class="btn oro" id="save-product" style="flex:1">💾 Guardar</button>
+        <button class="btn ghost" id="cancel-edit" style="flex:1">Cancelar</button>
+      </div>
+      <div id="product-status"></div>
+    </div>
 
-  function editProduct(index) {
-    const p = products[index]; if (!p) return;
-    editIdInput.value = index;
-    if (formTitle) formTitle.textContent = '✏️ Editar Producto';
-    prodName.value = p.nombre;
-    prodPrice.value = p.precio;
-    prodOldPrice.value = p.precio_anterior || '';
-    prodCategory.value = p.categoria;
-    prodAvailable.value = p.disponible.toString();
-    prodDesc.value = p.descripcion || '';
-    if (p.foto) {
-      currentImage = p.foto;
-      imagePreview.innerHTML = `<img src="${p.foto}" alt="${p.nombre}">`;
-    } else {
-      currentImage = null;
-      imagePreview.innerHTML = '<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>';
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+    <div>
+      <h3 style="margin-bottom:16px">📦 Productos</h3>
+      <div class="product-list" id="product-list">
+        <p class="muted">Cargando...</p>
+      </div>
+    </div>
+  </div>
+</main>
 
-  async function deleteProduct(index) {
-    if (!confirm('¿Eliminar este producto?')) return;
-    products.splice(index, 1);
-    await saveProducts();
-  }
+</div>
 
-  if (cancelEditBtn) {
-    cancelEditBtn.addEventListener('click', () => {
-      editIdInput.value = '';
-      if (formTitle) formTitle.textContent = '➕ Agregar Producto';
-      prodName.value = ''; prodPrice.value = ''; prodOldPrice.value = '';
-      prodCategory.value = ''; prodAvailable.value = 'true'; prodDesc.value = '';
-      prodImage.value = ''; currentImage = null;
-      imagePreview.innerHTML = '<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>';
-    });
-  }
-
-  if (prodImage) {
-    prodImage.addEventListener('change', e => {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        currentImage = ev.target.result;
-        imagePreview.innerHTML = `<img src="${currentImage}" alt="Preview">`;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // Subir la foto como archivo real a images/ y devolver su URL
-  async function uploadImage(dataUrl, filename) {
-    const base64 = dataUrl.split(',')[1];
-    const path = 'images/' + filename;
-    let sha = null;
-    const getRes = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/${path}?ref=${CONFIG.branch}`, { headers: { 'Authorization': `token ${authToken}` } });
-    if (getRes.ok) { const d = await getRes.json(); sha = d.sha; }
-    const body = { message: 'Subir foto ' + filename, content: base64, branch: CONFIG.branch };
-    if (sha) body.sha = sha;
-    const putRes = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/${path}`, {
-      method: 'PUT', headers: { 'Authorization': `token ${authToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
-    if (!putRes.ok) throw new Error('No se pudo subir la foto');
-    return `https://raw.githubusercontent.com/${CONFIG.user}/${CONFIG.repo}/${CONFIG.branch}/${path}`;
-  }
-
-  if (saveProductBtn) {
-    saveProductBtn.addEventListener('click', async () => {
-      const name = prodName.value.trim();
-      const price = parseFloat(prodPrice.value);
-      const oldPrice = parseFloat(prodOldPrice.value) || null;
-      const category = prodCategory.value;
-      const available = prodAvailable.value === 'true';
-      const desc = prodDesc.value.trim();
-      const editId = editIdInput.value;
-
-      if (!name || !price || !category) { showStatus('❌ Completa nombre, precio y categoría', 'error'); return; }
-
-      const id = editId ? products[editId].id : 'prod-' + Date.now();
-      let fotoUrl = '';
-      if (currentImage && currentImage.startsWith('data:')) {
-        showStatus('⏳ Subiendo foto...', 'success');
-        try { fotoUrl = await uploadImage(currentImage, id + '.jpg'); }
-        catch (e) { showStatus('❌ Error subiendo foto: ' + e.message, 'error'); return; }
-      } else if (currentImage) {
-        fotoUrl = currentImage;
-      }
-
-      const product = { id, nombre: name, precio: price, precio_anterior: oldPrice, categoria: category, descripcion: desc, foto: fotoUrl, disponible: available, destacado: false };
-      if (editId) products[editId] = product; else products.push(product);
-      await saveProducts();
-      cancelEditBtn.click();
-    });
-  }
-
-  async function saveProducts() {
-    try {
-      const getResponse = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/data/products.json?ref=${CONFIG.branch}`, { headers: { 'Authorization': `token ${authToken}` } });
-      const getData = await getResponse.json();
-      const sha = getData.sha;
-      const content = JSON.stringify({
-        tienda: { nombre: "ZulRi Supermarket", eslogan: "Electrodomésticos y más, con entrega en Guanajay y Artemisa", whatsapp: "5353745048", ubicacion: "Guanajay, Artemisa - Domicilio y recogida", horario: "Lunes a Sábado - 9:00 am a 6:00 pm", tasa_cup: 0 },
-        productos: products
-      }, null, 2);
-      const encoded = btoa(unescape(encodeURIComponent(content)));
-      const putResponse = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/data/products.json`, {
-        method: 'PUT', headers: { 'Authorization': `token ${authToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Actualización desde panel admin', content: encoded, sha: sha, branch: CONFIG.branch })
-      });
-      if (!putResponse.ok) throw new Error('Error al guardar');
-      showStatus('✓ Guardado. Los cambios aparecen en la web del cliente en ~1 minuto.', 'success');
-      renderProductList();
-    } catch (error) {
-      showStatus('❌ Error: ' + error.message, 'error');
-      console.error(error);
-    }
-  }
-
-  checkToken();
+<script src="/zulri-admin/js/admin.js?v=17"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/zulri-admin/sw.js').catch(err => console.log('SW error:', err));
+}
+let deferredPrompt;
+const installBtn = document.getElementById('install-btn');
+const installScreen = document.getElementById('install-screen');
+const appContent = document.getElementById('app-content');
+const installHint = document.getElementById('install-hint');
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.disabled = false;
+  installBtn.textContent = '📲 Instalar aplicación';
 });
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) { installHint.textContent = 'Para instalar: menú del navegador → "Agregar a pantalla de inicio".'; return; }
+  deferredPrompt.prompt();
+  const r = await deferredPrompt.userChoice;
+  if (r.outcome === 'accepted') { installBtn.textContent = '⏳ Instalando...'; installBtn.disabled = true; }
+  deferredPrompt = null;
+});
+window.addEventListener('appinstalled', () => {
+  installScreen.innerHTML = '<div style="text-align:center"><img src="/zulri-admin/logo.png" width="120" height="120" style="margin-bottom:30px;border-radius:28px" alt="ZulRi"><h1 style="font-size:2.4rem;font-weight:700;color:var(--text);margin-bottom:14px">✓ Aplicación instalada</h1><p style="color:var(--text-soft);font-size:1.05rem;max-width:360px;margin:0 auto 30px">Busca <b>ZulRi Admin</b> en tu pantalla de inicio.</p></div>';
+});
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+  installScreen.classList.add('hidden');
+  appContent.hidden = false;
+}
+</script>
+</body>
+</html>
