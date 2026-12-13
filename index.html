@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.png" type="image/png">
 <link rel="apple-touch-icon" href="logo.png">
-<link rel="stylesheet" href="css/styles.css?v=17">
+<link rel="stylesheet" href="css/styles.css?v=18">
 <style>
 .install-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
 .install-screen.hidden{display:none}
@@ -23,10 +23,16 @@
 .install-btn:active{transform:scale(.96)}
 .install-btn:disabled{opacity:.4;cursor:not-allowed}
 .install-hint{color:var(--text-muted);font-size:.85rem;margin-top:24px;max-width:320px;line-height:1.4}
-.admin-header{padding:20px var(--pad);border-bottom:1px solid var(--border);background:var(--bg-soft);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-header{padding:20px var(--pad);border-bottom:1px solid var(--border);background:var(--bg-soft)}
 .admin-title{font-size:1.5rem;font-weight:700;margin-bottom:4px}
 .admin-subtitle{color:var(--text-soft);font-size:.9rem}
 .admin-content{padding:24px var(--pad);max-width:800px;margin:0 auto}
+.tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:2px solid var(--border)}
+.tab{padding:12px 20px;background:transparent;border:none;border-bottom:3px solid transparent;color:var(--text-soft);font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .3s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
 .product-form{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
 .form-group{margin-bottom:16px}
 .form-group label{display:block;font-size:.85rem;font-weight:600;color:var(--text-soft);margin-bottom:6px}
@@ -53,8 +59,12 @@
 .token-prompt{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px;text-align:center}
 .token-prompt h3{margin-bottom:12px}
 .token-prompt input{width:100%;padding:12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg);color:var(--text);font-family:inherit;margin-bottom:12px}
-.change-token-btn{background:transparent;border:1px solid var(--border-strong);color:var(--text-soft);padding:8px 14px;border-radius:980px;font-size:.8rem;cursor:pointer;font-family:inherit;transition:all .3s}
-.change-token-btn:hover{color:var(--text);border-color:var(--accent)}
+.config-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+.config-section h3{font-size:1.1rem;font-weight:600;margin-bottom:16px;color:var(--accent)}
+.config-item{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border)}
+.config-item:last-child{border-bottom:none}
+.config-label{font-size:.95rem;font-weight:500}
+.config-desc{font-size:.8rem;color:var(--text-soft);margin-top:4px}
 </style>
 </head>
 <body>
@@ -70,11 +80,8 @@
 <div id="app-content" hidden>
 
 <header class="admin-header">
-  <div>
-    <h1 class="admin-title">⚙️ ZulRi Admin</h1>
-    <p class="admin-subtitle">Gestiona tu catálogo</p>
-  </div>
-  <button class="change-token-btn" id="change-token-btn">🔑 Cambiar token</button>
+  <h1 class="admin-title">⚙️ ZulRi Admin</h1>
+  <p class="admin-subtitle">Gestiona tu catálogo</p>
 </header>
 
 <main class="admin-content">
@@ -87,66 +94,102 @@
   </div>
 
   <div id="admin-interface" hidden>
-    <div class="product-form">
-      <h3 style="margin-bottom:16px" id="form-title">➕ Agregar Producto</h3>
-      <input type="hidden" id="edit-id">
-      <div class="form-group">
-        <label>Nombre del producto *</label>
-        <input type="text" id="prod-name" placeholder="Split Milexus 1 tonelada">
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Precio (USD) *</label>
-          <input type="number" id="prod-price" placeholder="315" step="0.01" min="0">
-        </div>
-        <div class="form-group">
-          <label>Precio anterior (opcional)</label>
-          <input type="number" id="prod-old-price" placeholder="340" step="0.01" min="0">
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Categoría *</label>
-          <select id="prod-category">
-            <option value="">Selecciona...</option>
-            <option value="Climatización">Climatización</option>
-            <option value="Cocina">Cocina</option>
-            <option value="Refrigeración">Refrigeración</option>
-            <option value="Lavado">Lavado</option>
-            <option value="TV">TV</option>
-            <option value="Energía">Energía</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Disponible</label>
-          <select id="prod-available">
-            <option value="true">Sí</option>
-            <option value="false">No (Agotado)</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Descripción</label>
-        <textarea id="prod-desc" placeholder="Frío/calor, 220V. Consulta por instalación."></textarea>
-      </div>
-      <div class="form-group">
-        <label>Foto del producto</label>
-        <input type="file" id="prod-image" accept="image/*">
-        <div class="image-preview" id="image-preview">
-          <svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>
-        </div>
-      </div>
-      <div style="display:flex;gap:12px;margin-top:20px">
-        <button class="btn oro" id="save-product" style="flex:1">💾 Guardar</button>
-        <button class="btn ghost" id="cancel-edit" style="flex:1">Cancelar</button>
-      </div>
-      <div id="product-status"></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="products">📦 Productos</button>
+      <button class="tab" data-tab="config">⚙️ Configuración</button>
     </div>
 
-    <div>
-      <h3 style="margin-bottom:16px">📦 Productos</h3>
-      <div class="product-list" id="product-list">
-        <p class="muted">Cargando...</p>
+    <div id="tab-products" class="tab-content active">
+      <div class="product-form">
+        <h3 style="margin-bottom:16px" id="form-title">➕ Agregar Producto</h3>
+        <input type="hidden" id="edit-id">
+        <div class="form-group">
+          <label>Nombre del producto *</label>
+          <input type="text" id="prod-name" placeholder="Split Milexus 1 tonelada">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Precio (USD) *</label>
+            <input type="number" id="prod-price" placeholder="315" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Precio anterior (opcional)</label>
+            <input type="number" id="prod-old-price" placeholder="340" step="0.01" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categoría *</label>
+            <select id="prod-category">
+              <option value="">Selecciona...</option>
+              <option value="Climatización">Climatización</option>
+              <option value="Cocina">Cocina</option>
+              <option value="Refrigeración">Refrigeración</option>
+              <option value="Lavado">Lavado</option>
+              <option value="TV">TV</option>
+              <option value="Energía">Energía</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Disponible</label>
+            <select id="prod-available">
+              <option value="true">Sí</option>
+              <option value="false">No (Agotado)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="prod-desc" placeholder="Frío/calor, 220V. Consulta por instalación."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Foto del producto</label>
+          <input type="file" id="prod-image" accept="image/*">
+          <div class="image-preview" id="image-preview">
+            <svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <button class="btn oro" id="save-product" style="flex:1">💾 Guardar</button>
+          <button class="btn ghost" id="cancel-edit" style="flex:1">Cancelar</button>
+        </div>
+        <div id="product-status"></div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:16px">📦 Productos Existentes</h3>
+        <div class="product-list" id="product-list">
+          <p class="muted">Cargando...</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-config" class="tab-content">
+      <div class="config-section">
+        <h3>🔑 Token de GitHub</h3>
+        <div class="config-item">
+          <div>
+            <div class="config-label">Cambiar token de acceso</div>
+            <div class="config-desc">Actualiza tu token de GitHub Personal Access Token</div>
+          </div>
+          <button class="btn azul btn-small" id="change-token-btn">Cambiar</button>
+        </div>
+      </div>
+
+      <div class="config-section">
+        <h3>ℹ️ Información</h3>
+        <div class="config-item">
+          <div>
+            <div class="config-label">Repositorio conectado</div>
+            <div class="config-desc">ZulRi-04/zulri-supermarket</div>
+          </div>
+        </div>
+        <div class="config-item">
+          <div>
+            <div class="config-label">Rama</div>
+            <div class="config-desc">main</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -183,7 +226,16 @@ document.addEventListener('DOMContentLoaded', function() {
   const productStatus = document.getElementById('product-status');
   const tokenStatus = document.getElementById('token-status');
 
-  // Validar token contra la API de GitHub
+  // Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
   async function validateToken(token) {
     try {
       const response = await fetch('https://api.github.com/user', {
@@ -220,7 +272,6 @@ document.addEventListener('DOMContentLoaded', function() {
       showInterface(false);
       return;
     }
-    // Validar token antes de mostrar el panel
     const result = await validateToken(authToken);
     if (result.valid) {
       showInterface(true);
@@ -390,24 +441,41 @@ document.addEventListener('DOMContentLoaded', function() {
 
   async function saveProducts() {
     try {
-      const getResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json?ref=' + CONFIG.branch, { headers: { 'Authorization': 'token ' + authToken } });
+      // Obtener SHA fresco justo antes del PUT
+      const getResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json?ref=' + CONFIG.branch, {
+        headers: { 'Authorization': 'token ' + authToken }
+      });
+      if (!getResponse.ok) throw new Error('No se pudo obtener el archivo');
       const getData = await getResponse.json();
       const sha = getData.sha;
+      
       const content = JSON.stringify({
         tienda: { nombre: "ZulRi Supermarket", eslogan: "Electrodomésticos y más, con entrega en Guanajay y Artemisa", whatsapp: "5353745048", ubicacion: "Guanajay, Artemisa - Domicilio y recogida", horario: "Lunes a Sábado - 9:00 am a 6:00 pm", tasa_cup: 0 },
         productos: products
       }, null, 2);
       const encoded = btoa(unescape(encodeURIComponent(content)));
+      
       const putResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json', {
         method: 'PUT', headers: { 'Authorization': 'token ' + authToken, 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: 'Actualización desde panel admin', content: encoded, sha: sha, branch: CONFIG.branch })
       });
+      
+      if (putResponse.status === 409) {
+        // Conflicto: reintentar con SHA nuevo
+        throw new Error('Conflicto, reintentando...');
+      }
       if (!putResponse.ok) throw new Error('Error al guardar');
+      
       showStatus('✓ Guardado. Los cambios aparecen en la web del cliente en ~1 minuto.', 'success');
       renderProductList();
     } catch (error) {
-      showStatus('❌ Error: ' + error.message, 'error');
-      console.error(error);
+      if (error.message.includes('Conflicto')) {
+        showStatus('⏳ Conflicto detectado, reintentando...', 'success');
+        setTimeout(() => saveProducts(), 1000);
+      } else {
+        showStatus('❌ Error: ' + error.message, 'error');
+        console.error(error);
+      }
     }
   }
 
