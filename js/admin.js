@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZulRi Admin">
-<link rel="manifest" href="/zulri-admin/manifest.json">
-<link rel="icon" href="/zulri-admin/logo.png" type="image/png">
-<link rel="apple-touch-icon" href="/zulri-admin/logo.png">
-<link rel="stylesheet" href="/zulri-admin/css/styles.css?v=17">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="css/styles.css?v=17">
 <style>
 .install-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
 .install-screen.hidden{display:none}
@@ -58,7 +58,7 @@
 <body>
 
 <div class="install-screen" id="install-screen">
-  <img class="install-logo" src="/zulri-admin/logo.png" alt="ZulRi Admin">
+  <img class="install-logo" src="logo.png" alt="ZulRi Admin">
   <h1 class="install-title">ZulRi <span style="color:var(--accent)">Admin</span></h1>
   <p class="install-sub">Panel de administración del catálogo</p>
   <button class="install-btn" id="install-btn" disabled>⏳ Preparando instalación…</button>
@@ -148,10 +148,10 @@
 
 </div>
 
-<script src="/zulri-admin/js/admin.js?v=17"></script>
+<script src="js/admin.js?v=17"></script>
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/zulri-admin/sw.js').catch(err => console.log('SW error:', err));
+  navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
 }
 let deferredPrompt;
 const installBtn = document.getElementById('install-btn');
@@ -172,7 +172,7 @@ installBtn.addEventListener('click', async () => {
   deferredPrompt = null;
 });
 window.addEventListener('appinstalled', () => {
-  installScreen.innerHTML = '<div style="text-align:center"><img src="/zulri-admin/logo.png" width="120" height="120" style="margin-bottom:30px;border-radius:28px" alt="ZulRi"><h1 style="font-size:2.4rem;font-weight:700;color:var(--text);margin-bottom:14px">✓ Aplicación instalada</h1><p style="color:var(--text-soft);font-size:1.05rem;max-width:360px;margin:0 auto 30px">Busca <b>ZulRi Admin</b> en tu pantalla de inicio.</p></div>';
+  installScreen.innerHTML = '<div style="text-align:center"><img src="logo.png" width="120" height="120" style="margin-bottom:30px;border-radius:28px" alt="ZulRi"><h1 style="font-size:2.4rem;font-weight:700;color:var(--text);margin-bottom:14px">✓ Aplicación instalada</h1><p style="color:var(--text-soft);font-size:1.05rem;max-width:360px;margin:0 auto 30px">Busca <b>ZulRi Admin</b> en tu pantalla de inicio.</p></div>';
 });
 if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
   installScreen.classList.add('hidden');
