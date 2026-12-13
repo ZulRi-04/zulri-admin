@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.png" type="image/png">
 <link rel="apple-touch-icon" href="logo.png">
-<link rel="stylesheet" href="css/styles.css?v=18">
+<link rel="stylesheet" href="css/styles.css?v=19">
 <style>
 .install-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
 .install-screen.hidden{display:none}
@@ -65,6 +65,15 @@
 .config-item:last-child{border-bottom:none}
 .config-label{font-size:.95rem;font-weight:500}
 .config-desc{font-size:.8rem;color:var(--text-soft);margin-top:4px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:32px;max-width:400px;width:90%;text-align:center;transform:scale(.9);transition:transform .3s}
+.modal-overlay.show .modal{transform:scale(1)}
+.modal-icon{font-size:3rem;margin-bottom:16px}
+.modal-title{font-size:1.3rem;font-weight:700;margin-bottom:12px}
+.modal-text{color:var(--text-soft);font-size:.95rem;margin-bottom:24px;line-height:1.5}
+.modal-actions{display:flex;gap:12px;justify-content:center}
+.modal-actions .btn{flex:1}
 </style>
 </head>
 <body>
@@ -197,6 +206,18 @@
 
 </div>
 
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <div class="modal-title">¿Eliminar producto?</div>
+    <div class="modal-text" id="delete-modal-text">Esta acción no se puede deshacer.</div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="delete-cancel">Cancelar</button>
+      <button class="btn danger" id="delete-confirm">Eliminar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   'use strict';
@@ -204,6 +225,7 @@ document.addEventListener('DOMContentLoaded', function() {
   let products = [];
   let currentImage = null;
   let authToken = localStorage.getItem('zulri_admin_token') || '';
+  let pendingDeleteIndex = null;
 
   const tokenSection = document.getElementById('token-section');
   const adminInterface = document.getElementById('admin-interface');
@@ -225,8 +247,11 @@ document.addEventListener('DOMContentLoaded', function() {
   const productList = document.getElementById('product-list');
   const productStatus = document.getElementById('product-status');
   const tokenStatus = document.getElementById('token-status');
+  const deleteModal = document.getElementById('delete-modal');
+  const deleteModalText = document.getElementById('delete-modal-text');
+  const deleteCancelBtn = document.getElementById('delete-cancel');
+  const deleteConfirmBtn = document.getElementById('delete-confirm');
 
-  // Tabs
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -346,8 +371,42 @@ document.addEventListener('DOMContentLoaded', function() {
     if (products.length === 0) { productList.innerHTML = '<p class="muted">No hay productos.</p>'; return; }
     productList.innerHTML = products.map((p, i) => '<div class="product-item"><div class="product-thumb">' + (p.foto ? '<img src="' + p.foto + '" alt="' + p.nombre + '">' : '<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>') + '</div><div class="product-info"><h4>' + p.nombre + '</h4><p>' + p.precio + ' USD · ' + p.categoria + '</p></div><div class="product-actions"><button class="btn azul btn-small" data-edit="' + i + '">✏️</button><button class="btn danger btn-small" data-delete="' + i + '">🗑</button></div></div>').join('');
     productList.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => editProduct(parseInt(b.dataset.edit))));
-    productList.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => deleteProduct(parseInt(b.dataset.delete))));
+    productList.querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => askDelete(parseInt(b.dataset.delete))));
   }
+
+  function askDelete(index) {
+    const p = products[index];
+    if (!p) return;
+    pendingDeleteIndex = index;
+    deleteModalText.textContent = 'Se eliminará "' + p.nombre + '" del catálogo. Esta acción no se puede deshacer.';
+    deleteModal.classList.add('show');
+  }
+
+  if (deleteCancelBtn) {
+    deleteCancelBtn.addEventListener('click', () => {
+      deleteModal.classList.remove('show');
+      pendingDeleteIndex = null;
+    });
+  }
+
+  if (deleteConfirmBtn) {
+    deleteConfirmBtn.addEventListener('click', async () => {
+      deleteModal.classList.remove('show');
+      if (pendingDeleteIndex !== null) {
+        const idx = pendingDeleteIndex;
+        pendingDeleteIndex = null;
+        products.splice(idx, 1);
+        await saveProducts();
+      }
+    });
+  }
+
+  deleteModal.addEventListener('click', e => {
+    if (e.target === deleteModal) {
+      deleteModal.classList.remove('show');
+      pendingDeleteIndex = null;
+    }
+  });
 
   function editProduct(index) {
     const p = products[index]; if (!p) return;
@@ -367,12 +426,6 @@ document.addEventListener('DOMContentLoaded', function() {
       imagePreview.innerHTML = '<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="18" rx="5"/><path d="M14 26h36"/></svg>';
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  async function deleteProduct(index) {
-    if (!confirm('¿Eliminar este producto?')) return;
-    products.splice(index, 1);
-    await saveProducts();
   }
 
   if (cancelEditBtn) {
@@ -402,7 +455,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const base64 = dataUrl.split(',')[1];
     const path = 'images/' + filename;
     let sha = null;
-    const getRes = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/' + path + '?ref=' + CONFIG.branch, { headers: { 'Authorization': 'token ' + authToken } });
+    const getRes = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/' + path + '?ref=' + CONFIG.branch + '&t=' + Date.now(), { headers: { 'Authorization': 'token ' + authToken } });
     if (getRes.ok) { const d = await getRes.json(); sha = d.sha; }
     const body = { message: 'Subir foto ' + filename, content: base64, branch: CONFIG.branch };
     if (sha) body.sha = sha;
@@ -439,25 +492,24 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-      let isSaving = false;
+  let isSaving = false;
 
   async function saveProducts() {
     if (isSaving) {
       showStatus('⏳ Esperando operación anterior...', 'success');
-      setTimeout(() => saveProducts(), 500);
+      setTimeout(() => saveProducts(), 1000);
       return;
     }
     isSaving = true;
 
-    const maxRetries = 3;
+    const maxRetries = 5;
     let attempt = 0;
     let lastError = null;
 
     while (attempt < maxRetries) {
       attempt++;
       try {
-        // Obtener SHA fresco en cada intento
-        const getResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json?ref=' + CONFIG.branch, {
+        const getResponse = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/data/products.json?ref=' + CONFIG.branch + '&t=' + Date.now(), {
           headers: { 'Authorization': 'token ' + authToken }
         });
         if (!getResponse.ok) throw new Error('No se pudo obtener el archivo');
@@ -486,12 +538,12 @@ document.addEventListener('DOMContentLoaded', function() {
         showStatus('✓ Guardado. Los cambios aparecen en la web del cliente en ~1 minuto.', 'success');
         renderProductList();
         isSaving = false;
-        return; // Éxito, salir
+        return;
       } catch (error) {
         lastError = error;
         if (error.message.includes('Conflicto') && attempt < maxRetries) {
           showStatus('⏳ Conflicto, reintento ' + attempt + '/' + maxRetries + '...', 'success');
-          await new Promise(r => setTimeout(r, 1500));
+          await new Promise(r => setTimeout(r, 2000));
         } else {
           break;
         }
