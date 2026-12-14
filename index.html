@@ -5,17 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZulRi Admin</title>
 <meta name="theme-color" content="#0071e3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZulRi Admin">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.png" type="image/png">
-<link rel="stylesheet" href="css/styles.css?v=30">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="css/styles.css?v=31">
 <style>
-/* Estilos base (mismos que antes) */
 :root{--bg:#e8e8ed;--bg-soft:#f5f5f7;--bg-card:#f5f5f7;--bg-elevated:#e8e8ed;--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);--accent:#0071e3;--accent-soft:#2997ff;--text:#1d1d1f;--text-soft:#6e6e73;--text-muted:#86868b;--success:#34c759;--danger:#ff3b30;--radius:18px;--shadow:0 4px 20px rgba(0,0,0,.08);--shadow-lg:0 12px 40px rgba(0,0,0,.12);--head-h:64px;--pad:clamp(20px,5vw,40px)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;font-size:14px;line-height:1.47;min-height:100vh}
 body.lock{overflow:hidden}
-.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 var(--pad)}
 h1,h2,h3{font-weight:600}
 h1{font-size:1.5rem}
 h3{font-size:1rem;margin-bottom:12px}
@@ -29,48 +31,76 @@ h3{font-size:1rem;margin-bottom:12px}
 .btn.grande{width:100%;padding:12px;font-size:.9rem}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn-small{padding:6px 12px;font-size:.75rem;min-height:30px}
-
-/* Header y Tabs */
-.admin-header{padding:16px var(--pad);border-bottom:1px solid var(--border);background:var(--bg-soft);display:flex;justify-content:space-between;align-items:center}
+.install-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
+.install-screen.hidden{display:none}
+.install-logo{width:120px;height:120px;margin-bottom:36px;border-radius:28px;object-fit:cover;box-shadow:var(--shadow-lg)}
+.install-title{font-size:2.4rem;font-weight:700;margin-bottom:14px}
+.install-sub{color:var(--text-soft);font-size:1.05rem;margin-bottom:48px;max-width:360px}
+.install-btn{background:var(--accent);color:#fff;border:0;border-radius:980px;padding:18px 48px;font-size:1.05rem;font-weight:600;cursor:pointer;font-family:inherit}
+.install-btn:disabled{opacity:.4}
+.install-hint{color:var(--text-muted);font-size:.85rem;margin-top:24px;max-width:320px}
+.admin-header{padding:16px var(--pad);border-bottom:1px solid var(--border);background:var(--bg-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .admin-content{padding:20px var(--pad);max-width:800px;margin:0 auto}
 .tabs{display:flex;gap:8px;margin-bottom:20px;border-bottom:2px solid var(--border);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{padding:10px 16px;background:transparent;border:none;border-bottom:3px solid transparent;color:var(--text-soft);font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab{padding:10px 16px;background:transparent;border:none;border-bottom:3px solid transparent;color:var(--text-soft);font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 .tab-content{display:none}
 .tab-content.active{display:block}
-
-/* Formularios y Cards */
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px}
 .form-group{margin-bottom:14px}
 .form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--text-soft);margin-bottom:6px}
-.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:.9rem;outline:none}
-.form-group input:focus{border-color:var(--accent)}
+.form-group input[type="text"],.form-group input[type="number"],.form-group input[type="password"],.form-group textarea,.form-group select{width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:.9rem;outline:none}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:60px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo-btn{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:2px dashed var(--border-strong);color:var(--text-soft);padding:12px 18px;border-radius:12px;cursor:pointer;font-size:.9rem;font-weight:500;font-family:inherit;transition:all .3s}
+.photo-btn:hover{border-color:var(--accent);color:var(--accent)}
+.photo-counter{font-size:.8rem;color:var(--text-muted);margin-top:6px}
+.photo-hint{font-size:.75rem;color:var(--text-muted);margin-top:4px;font-style:italic}
+.photo-carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0;margin-top:12px}
+.photo-carousel::-webkit-scrollbar{display:none}
+.photo-item{flex:0 0 auto;width:140px;position:relative;scroll-snap-align:start}
+.photo-item img{width:140px;height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--border)}
+.photo-order{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.photo-controls{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.photo-ctrl-btn{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;border:0;cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.photo-ctrl-btn:disabled{opacity:.3}
+.photo-remove{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(255,59,48,.9);color:#fff;border:0;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.photo-uploading{opacity:.6}
+.photo-spinner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);border-radius:12px;z-index:5}
+.photo-spinner::after{content:"";width:32px;height:32px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.upload-progress-bar{width:100%;height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.upload-progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.upload-status{font-size:.8rem;color:var(--accent);margin-top:6px;font-weight:600;text-align:center}
+.list-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.list-thumb{width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--bg)}
+.list-thumb img{width:100%;height:100%;object-fit:cover}
+.list-info{flex:1;min-width:0}
+.list-info h4{font-size:.9rem;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-info p{font-size:.8rem;color:var(--text-soft);margin:0}
+.list-actions{display:flex;gap:6px;flex-shrink:0}
 .status-msg{padding:10px 14px;border-radius:10px;margin-top:10px;font-size:.85rem}
 .status-msg.success{background:rgba(52,199,89,.1);color:var(--success)}
 .status-msg.error{background:rgba(255,59,48,.1);color:var(--danger)}
-
-/* Listas */
-.list-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.list-info h4{font-size:.9rem;font-weight:600;margin-bottom:2px}
-.list-info p{font-size:.8rem;color:var(--text-soft);margin:0}
-.list-actions{display:flex;gap:6px}
-
-/* Notificaciones */
+.config-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+.config-section h3{color:var(--accent);margin-bottom:14px}
+.config-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.config-item:last-child{border-bottom:none}
+.config-label{font-size:.9rem;font-weight:500}
+.config-desc{font-size:.8rem;color:var(--text-soft);margin-top:3px}
+.toggle{position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--border-strong);border-radius:26px;transition:.3s}
+.toggle-slider::before{content:"";position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked + .toggle-slider{background:var(--accent)}
+.toggle input:checked + .toggle-slider::before{transform:translateX(22px)}
 .log-item{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .log-content{flex:1}
 .log-content strong{font-size:.85rem;display:block;margin-bottom:2px}
 .log-content span{font-size:.75rem;color:var(--text-muted)}
 .log-delete{background:none;border:none;color:var(--danger);cursor:pointer;font-size:1rem;padding:4px}
-
-/* Toast */
-.global-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:500;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--text);padding:12px 20px;border-radius:12px;font-size:.85rem;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;animation:toastIn .3s}
-.global-toast.success{border-color:var(--success)}
-.global-toast.error{border-color:var(--danger)}
-@keyframes toastIn{from{transform:translate(-50%,-20px);opacity:0}}
-
-/* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
 .modal-overlay.show{opacity:1;pointer-events:auto}
 .modal{background:var(--bg-card);border-radius:16px;padding:24px;max-width:400px;width:90%;text-align:center}
@@ -78,111 +108,160 @@ h3{font-size:1rem;margin-bottom:12px}
 .modal p{color:var(--text-soft);font-size:.9rem;margin-bottom:20px}
 .modal-actions{display:flex;gap:10px;justify-content:center}
 .modal-actions .btn{flex:1}
+.global-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:500;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--text);padding:12px 20px;border-radius:12px;font-size:.85rem;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;animation:toastIn .3s}
+.global-toast.success{border-color:var(--success)}
+.global-toast.error{border-color:var(--danger)}
+@keyframes toastIn{from{transform:translate(-50%,-20px);opacity:0}}
 </style>
 </head>
 <body>
 
-<div id="app-content">
-  <header class="admin-header">
-    <div>
-      <h1>⚙️ ZulRi Admin</h1>
-      <p class="muted" style="font-size:.8rem">Panel de Control</p>
-    </div>
-  </header>
-
-  <main class="admin-content">
-    <!-- Login Token (Oculto tras primer uso) -->
-    <div id="token-section" class="card" hidden>
-      <h3>🔑 Token de GitHub</h3>
-      <p class="muted" style="font-size:.85rem;margin-bottom:12px">Necesario para guardar cambios.</p>
-      <input type="password" id="gh-token" placeholder="ghp_..." style="width:100%;padding:10px;border:1px solid var(--border-strong);border-radius:10px;margin-bottom:10px">
-      <button class="btn oro grande" id="save-token">Guardar Token</button>
-    </div>
-
-    <div id="admin-interface" hidden>
-      <div class="tabs">
-        <button class="tab active" data-tab="products">📦 Productos</button>
-        <button class="tab" data-tab="dependientes">👥 Dependientes</button>
-        <button class="tab" data-tab="logs">🔔 Notificaciones</button>
-        <button class="tab" data-tab="config">⚙️ Config</button>
-      </div>
-
-      <!-- TAB: PRODUCTOS -->
-      <div id="tab-products" class="tab-content active">
-        <div class="card">
-          <h3 id="form-title">➕ Agregar Producto</h3>
-          <input type="hidden" id="edit-id">
-          <div class="form-group"><label>Nombre *</label><input type="text" id="p-name"></div>
-          <div class="form-row">
-            <div class="form-group"><label>Precio *</label><input type="number" id="p-price" step="0.01"></div>
-            <div class="form-group"><label>Precio Anterior</label><input type="number" id="p-old-price" step="0.01"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Categoría *</label>
-              <select id="p-cat">
-                <option value="">...</option>
-                <option>Climatización</option><option>Cocina</option><option>Refrigeración</option>
-                <option>Lavado</option><option>TV</option><option>Energía</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Disponible</label>
-              <select id="p-avail"><option value="true">Sí</option><option value="false">No</option></select>
-            </div>
-          </div>
-          <div class="form-group"><label>Descripción</label><textarea id="p-desc" rows="2"></textarea></div>
-          <div style="display:flex;gap:10px">
-            <button class="btn oro grande" id="btn-save-prod">💾 Guardar</button>
-            <button class="btn ghost" id="btn-cancel-edit" hidden>Cancelar</button>
-          </div>
-          <div id="prod-status"></div>
-        </div>
-        
-        <h3 style="margin-bottom:10px">Lista de Productos</h3>
-        <div id="product-list"><p class="muted">Cargando...</p></div>
-      </div>
-
-      <!-- TAB: DEPENDIENTES -->
-      <div id="tab-dependientes" class="tab-content">
-        <div class="card">
-          <h3 id="dep-form-title">➕ Crear Dependiente</h3>
-          <input type="hidden" id="dep-edit-user">
-          <div class="form-group"><label>Nombre de Usuario *</label><input type="text" id="dep-name" placeholder="ej: juan_perez"></div>
-          <div class="form-group"><label>Contraseña *</label><input type="password" id="dep-pass" placeholder="Mínimo 4 caracteres"></div>
-          <button class="btn oro grande" id="btn-save-dep">💾 Guardar Dependiente</button>
-          <button class="btn ghost" id="btn-cancel-dep" hidden style="margin-top:10px;width:100%">Cancelar Edición</button>
-          <div id="dep-status"></div>
-        </div>
-        <h3 style="margin-bottom:10px">Dependientes Activos</h3>
-        <div id="dep-list"><p class="muted">Cargando...</p></div>
-      </div>
-
-      <!-- TAB: NOTIFICACIONES -->
-      <div id="tab-logs" class="tab-content">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
-          <h3 style="margin:0">Historial de Actividad</h3>
-          <button class="btn danger btn-small" id="btn-clear-logs">🗑 Borrar Todo</button>
-        </div>
-        <div id="logs-list"><p class="muted">Cargando...</p></div>
-      </div>
-
-      <!-- TAB: CONFIG -->
-      <div id="tab-config" class="tab-content">
-        <div class="card">
-          <h3>Información</h3>
-          <p class="muted" style="font-size:.85rem">Repositorio: ZulRi-04/zulri-supermarket</p>
-          <p class="muted" style="font-size:.85rem">Rama: main</p>
-          <button class="btn danger" id="btn-clear-token" style="margin-top:10px">Borrar Token de Sesión</button>
-        </div>
-      </div>
-    </div>
-  </main>
+<div class="install-screen" id="install-screen">
+  <img class="install-logo" src="logo.png" alt="ZulRi Admin">
+  <h1 class="install-title">ZulRi <span style="color:var(--accent)">Admin</span></h1>
+  <p class="install-sub">Panel de administración del catálogo</p>
+  <button class="install-btn" id="install-btn" disabled>⏳ Preparando instalación…</button>
+  <p class="install-hint" id="install-hint">Toca el botón para instalar la app.</p>
 </div>
 
-<!-- Modal Eliminar -->
+<div id="app-content" hidden>
+<header class="admin-header">
+  <div><h1>⚙️ ZulRi Admin</h1><p class="muted" style="font-size:.8rem">Panel de Control</p></div>
+</header>
+
+<main class="admin-content">
+  <div id="token-section" class="card" hidden>
+    <h3>🔑 Token de GitHub</h3>
+    <input type="password" id="gh-token" placeholder="ghp_...">
+    <button class="btn oro grande" id="save-token" style="margin-top:10px">Validar y Guardar</button>
+    <div id="token-status"></div>
+  </div>
+
+  <div id="admin-interface" hidden>
+    <div class="tabs">
+      <button class="tab active" data-tab="add">➕ Agregar</button>
+      <button class="tab" data-tab="edit">✏️ Editar</button>
+      <button class="tab" data-tab="dep">👥 Dependientes</button>
+      <button class="tab" data-tab="logs">🔔 Notificaciones</button>
+      <button class="tab" data-tab="config">⚙️ Config</button>
+    </div>
+
+    <!-- AGREGAR PRODUCTO -->
+    <div id="tab-add" class="tab-content active">
+      <div class="card">
+        <h3>➕ Agregar Producto Nuevo</h3>
+        <div class="form-group"><label>Nombre *</label><input type="text" id="add-name"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Precio (USD) *</label><input type="number" id="add-price" step="0.01"></div>
+          <div class="form-group"><label>Precio Anterior</label><input type="number" id="add-old-price" step="0.01"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Categoría *</label><select id="add-cat"><option value="">...</option><option>Climatización</option><option>Cocina</option><option>Refrigeración</option><option>Lavado</option><option>TV</option><option>Energía</option></select></div>
+          <div class="form-group"><label>Disponible</label><select id="add-avail"><option value="true">Sí</option><option value="false">No</option></select></div>
+        </div>
+        <div class="form-group"><label>Descripción</label><textarea id="add-desc" rows="2"></textarea></div>
+        <div class="form-group">
+          <label>Fotos (hasta 5)</label>
+          <input type="file" id="add-image" accept="image/*" multiple hidden>
+          <label for="add-image" class="photo-btn">📷 Agregar fotos</label>
+          <div class="photo-hint">Usa ↑↓ para reordenar. La primera será la principal.</div>
+          <div class="photo-counter" id="add-photo-counter"></div>
+          <div class="photo-carousel" id="add-photo-carousel"></div>
+        </div>
+        <button class="btn oro grande" id="add-save">💾 Guardar Producto</button>
+        <div id="add-status"></div>
+      </div>
+    </div>
+
+    <!-- EDITAR PRODUCTO -->
+    <div id="tab-edit" class="tab-content">
+      <div id="edit-list-view">
+        <h3>📦 Selecciona un producto</h3>
+        <div id="edit-product-list"><p class="muted">Cargando...</p></div>
+      </div>
+      <div id="edit-form-view" hidden>
+        <button class="btn ghost" id="edit-back" style="margin-bottom:14px">← Volver</button>
+        <div class="card">
+          <h3>✏️ Editando: <span id="edit-label"></span></h3>
+          <input type="hidden" id="edit-id">
+          <div class="form-group"><label>Nombre *</label><input type="text" id="edit-name"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Precio (USD) *</label><input type="number" id="edit-price" step="0.01"></div>
+            <div class="form-group"><label>Precio Anterior</label><input type="number" id="edit-old-price" step="0.01"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Categoría *</label><select id="edit-cat"><option value="">...</option><option>Climatización</option><option>Cocina</option><option>Refrigeración</option><option>Lavado</option><option>TV</option><option>Energía</option></select></div>
+            <div class="form-group"><label>Disponible</label><select id="edit-avail"><option value="true">Sí</option><option value="false">No</option></select></div>
+          </div>
+          <div class="form-group"><label>Descripción</label><textarea id="edit-desc" rows="2"></textarea></div>
+          <div class="form-group">
+            <label>Fotos (hasta 5)</label>
+            <input type="file" id="edit-image" accept="image/*" multiple hidden>
+            <label for="edit-image" class="photo-btn">📷 Agregar más fotos</label>
+            <div class="photo-hint">Usa ↑↓ para reordenar.</div>
+            <div class="photo-counter" id="edit-photo-counter"></div>
+            <div class="photo-carousel" id="edit-photo-carousel"></div>
+          </div>
+          <button class="btn oro grande" id="edit-save">💾 Guardar Cambios</button>
+          <div id="edit-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEPENDIENTES -->
+    <div id="tab-dep" class="tab-content">
+      <div class="card">
+        <h3 id="dep-form-title">➕ Crear Dependiente</h3>
+        <input type="hidden" id="dep-edit-idx">
+        <div class="form-group"><label>Nombre de Usuario *</label><input type="text" id="dep-name" placeholder="ej: juan_perez"></div>
+        <div class="form-group"><label>Contraseña * (mín 4)</label><input type="password" id="dep-pass"></div>
+        <button class="btn oro grande" id="dep-save">💾 Guardar</button>
+        <button class="btn ghost" id="dep-cancel" hidden style="margin-top:10px;width:100%">Cancelar</button>
+        <div id="dep-status"></div>
+      </div>
+      <h3>Dependientes Activos</h3>
+      <div id="dep-list"><p class="muted">Cargando...</p></div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div id="tab-logs" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="margin:0">Historial</h3>
+        <button class="btn danger btn-small" id="logs-clear">🗑 Borrar Todo</button>
+      </div>
+      <div id="logs-list"><p class="muted">Cargando...</p></div>
+    </div>
+
+    <!-- CONFIG -->
+    <div id="tab-config" class="tab-content">
+      <div class="config-section">
+        <h3>🎨 Apariencia</h3>
+        <div class="config-item">
+          <div><div class="config-label">Modo oscuro</div><div class="config-desc">Cambia el tema</div></div>
+          <label class="toggle"><input type="checkbox" id="dark-toggle"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="config-section">
+        <h3>🔑 Token</h3>
+        <div class="config-item">
+          <div><div class="config-label">Cambiar token</div><div class="config-desc">Actualiza tu acceso</div></div>
+          <button class="btn azul btn-small" id="change-token">Cambiar</button>
+        </div>
+      </div>
+      <div class="config-section">
+        <h3>ℹ️ Info</h3>
+        <div class="config-item"><div><div class="config-label">Repositorio</div><div class="config-desc">ZulRi-04/zulri-supermarket</div></div></div>
+        <div class="config-item"><div><div class="config-label">Rama</div><div class="config-desc">main</div></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
 <div class="modal-overlay" id="delete-modal">
   <div class="modal">
-    <h3>¿Estás seguro?</h3>
-    <p id="delete-modal-text">Esta acción no se puede deshacer.</p>
+    <h3 id="modal-title">¿Eliminar?</h3>
+    <p id="modal-text">No se puede deshacer.</p>
     <div class="modal-actions">
       <button class="btn ghost" id="modal-cancel">Cancelar</button>
       <button class="btn danger" id="modal-confirm">Eliminar</button>
@@ -191,98 +270,136 @@ h3{font-size:1rem;margin-bottom:12px}
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function() {
+  'use strict';
   const CONFIG = { user: 'ZulRi-04', repo: 'zulri-supermarket', branch: 'main' };
+  const MAX_PHOTOS = 5;
+  let products = [], users = [], logs = [];
+  let addPhotos = [], editPhotos = [];
   let authToken = localStorage.getItem('zulri_admin_token') || '';
-  let products = [];
-  let users = [];
-  let logs = [];
   let pendingDelete = null;
+  let editFormOpen = false;
 
-  // === UTILS ===
   const $ = id => document.getElementById(id);
-  const notify = (msg, type='success') => {
-    const t = document.createElement('div');
-    t.className = 'global-toast ' + type;
-    t.innerHTML = `<span>${type==='success'?'✓':'⚠'}</span><span>${msg}</span>`;
-    document.body.appendChild(t);
-    setTimeout(() => t.remove(), 3000);
-  };
+  const savedDark = localStorage.getItem('zulri_dark_mode') === 'true';
+  if (savedDark) applyDark(true);
+  $('dark-toggle').checked = savedDark;
 
-  async function sha256(message) {
-    const msgBuffer = new TextEncoder().encode(message);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  function applyDark(isDark) {
+    const r = document.documentElement;
+    if (isDark) {
+      r.style.setProperty('--bg','#0a0e1a'); r.style.setProperty('--bg-soft','#0f1525');
+      r.style.setProperty('--bg-card','#141c2e'); r.style.setProperty('--bg-elevated','#1a2440');
+      r.style.setProperty('--text','#f1f5f9'); r.style.setProperty('--text-soft','#cbd5e1');
+      r.style.setProperty('--text-muted','#94a3b8'); r.style.setProperty('--border','rgba(148,163,184,.12)');
+      r.style.setProperty('--border-strong','rgba(148,163,184,.22)');
+    } else {
+      r.style.setProperty('--bg','#e8e8ed'); r.style.setProperty('--bg-soft','#f5f5f7');
+      r.style.setProperty('--bg-card','#f5f5f7'); r.style.setProperty('--bg-elevated','#e8e8ed');
+      r.style.setProperty('--text','#1d1d1f'); r.style.setProperty('--text-soft','#6e6e73');
+      r.style.setProperty('--text-muted','#86868b'); r.style.setProperty('--border','rgba(0,0,0,.08)');
+      r.style.setProperty('--border-strong','rgba(0,0,0,.15)');
+    }
+  }
+
+  function notify(msg, type) {
+    const t = document.createElement('div');
+    t.className = 'global-toast ' + (type||'success');
+    t.innerHTML = '<span>'+(type==='error'?'⚠':'✓')+'</span><span>'+msg+'</span>';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  function showStatus(el, msg, type) {
+    if (!el) return;
+    el.className = 'status-msg ' + type;
+    el.textContent = msg;
+    setTimeout(() => { el.textContent=''; el.className=''; }, 5000);
+  }
+
+  async function sha256(msg) {
+    const buf = new TextEncoder().encode(msg);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
   }
 
   async function apiGet(path) {
-    const res = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/${path}?ref=${CONFIG.branch}&t=${Date.now()}`, { headers: { 'Authorization': 'token ' + authToken } });
+    const res = await fetch('https://api.github.com/repos/'+CONFIG.user+'/'+CONFIG.repo+'/contents/'+path+'?ref='+CONFIG.branch+'&t='+Date.now(), {headers:{'Authorization':'token '+authToken}});
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error('API Error');
+    if (!res.ok) throw new Error('API '+res.status);
     const data = await res.json();
     return JSON.parse(decodeURIComponent(escape(atob(data.content))));
   }
 
   async function apiPut(path, content, message) {
-    // Get SHA if exists
     let sha = null;
-    const existing = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/${path}?ref=${CONFIG.branch}`, { headers: { 'Authorization': 'token ' + authToken } });
-    if (existing.ok) sha = (await existing.json()).sha;
-
-    const body = { message, content: btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2)))), branch: CONFIG.branch };
+    const ex = await fetch('https://api.github.com/repos/'+CONFIG.user+'/'+CONFIG.repo+'/contents/'+path+'?ref='+CONFIG.branch, {headers:{'Authorization':'token '+authToken}});
+    if (ex.ok) sha = (await ex.json()).sha;
+    const body = {message, content:btoa(unescape(encodeURIComponent(JSON.stringify(content,null,2)))), branch:CONFIG.branch};
     if (sha) body.sha = sha;
-    
-    const res = await fetch(`https://api.github.com/repos/${CONFIG.user}/${CONFIG.repo}/contents/${path}`, {
-      method: 'PUT', headers: { 'Authorization': 'token ' + authToken, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
+    const res = await fetch('https://api.github.com/repos/'+CONFIG.user+'/'+CONFIG.repo+'/contents/'+path, {method:'PUT',headers:{'Authorization':'token '+authToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
     if (!res.ok) throw new Error('Save failed');
   }
 
-  // === LOGGING SYSTEM ===
+  async function uploadImage(dataUrl, filename) {
+    const base64 = dataUrl.split(',')[1];
+    const path = 'images/'+filename;
+    let sha = null;
+    const gr = await fetch('https://api.github.com/repos/'+CONFIG.user+'/'+CONFIG.repo+'/contents/'+path+'?ref='+CONFIG.branch+'&t='+Date.now(), {headers:{'Authorization':'token '+authToken}});
+    if (gr.ok) sha = (await gr.json()).sha;
+    const body = {message:'Subir foto '+filename, content:base64, branch:CONFIG.branch};
+    if (sha) body.sha = sha;
+    const pr = await fetch('https://api.github.com/repos/'+CONFIG.user+'/'+CONFIG.repo+'/contents/'+path, {method:'PUT',headers:{'Authorization':'token '+authToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if (!pr.ok) throw new Error('No se pudo subir');
+    return 'https://raw.githubusercontent.com/'+CONFIG.user+'/'+CONFIG.repo+'/'+CONFIG.branch+'/'+path;
+  }
+
+  async function deleteImage(url) {
+    if (!url || !url.includes('raw.githubusercontent.com')) return;
+    const path = url.replace('https://raw.githubusercontent.com/'+CONFIG.user+'/'+CONFIG.repo+'/'+CONFIG.branch+'/','');
+    const gr = await fetch('https://api.github.com/repos/'+CONFIG.user+'/'+CONFIG.repo+'/contents/'+path+'?ref='+CONFIG.branch+'&t='+Date.now(), {headers:{'Authorization':'token '+authToken}});
+    if (!gr.ok) return;
+    const sha = (await gr.json()).sha;
+    await fetch('https://api.github.com/repos/'+CONFIG.user+'/'+CONFIG.repo+'/contents/'+path, {method:'DELETE',headers:{'Authorization':'token '+authToken,'Content-Type':'application/json'},body:JSON.stringify({message:'Eliminar foto',sha,branch:CONFIG.branch})});
+  }
+
   async function addLog(action, details) {
     try {
-      let currentLogs = await apiGet('data/logs.json') || [];
-      const newLog = {
-        id: Date.now(),
-        date: new Date().toLocaleString('es-CU'),
-        user: 'Administrador', // O el nombre del dependiente si viene de allá
-        action: action,
-        details: details
-      };
-      currentLogs.unshift(newLog);
-      if (currentLogs.length > 100) currentLogs = currentLogs.slice(0, 100);
-      await apiPut('data/logs.json', currentLogs, 'Log: ' + action);
-      if ($('tab-logs').classList.contains('active')) renderLogs();
-    } catch (e) { console.error('Log error', e); }
+      let l = await apiGet('data/logs.json') || [];
+      l.unshift({id:Date.now(), date:new Date().toLocaleString('es-CU'), user:'Administrador', action, details});
+      if (l.length > 100) l = l.slice(0,100);
+      await apiPut('data/logs.json', l, 'Log: '+action);
+    } catch(e) { console.error(e); }
   }
 
   // === AUTH ===
-  if (authToken) {
-    $('token-section').hidden = true;
-    $('admin-interface').hidden = false;
-    initApp();
+  async function validateToken(token) {
+    const r = await fetch('https://api.github.com/user', {headers:{'Authorization':'token '+token}});
+    if (r.status === 401) return {valid:false, message:'Token inválido'};
+    if (!r.ok) return {valid:false, message:'Error de conexión'};
+    const d = await r.json();
+    return {valid:true, message:'✓ Bienvenido, '+d.login};
+  }
+
+  async function checkToken() {
+    if (!authToken) { $('token-section').hidden=false; $('admin-interface').hidden=true; return; }
+    const r = await validateToken(authToken);
+    if (r.valid) { $('token-section').hidden=true; $('admin-interface').hidden=false; initApp(); }
+    else { $('token-section').hidden=false; $('admin-interface').hidden=true; showStatus($('token-status'),r.message,'error'); }
   }
 
   $('save-token').addEventListener('click', async () => {
-    const token = $('gh-token').value.trim();
-    if (!token) return notify('Escribe el token', 'error');
-    // Simple validation
-    const res = await fetch('https://api.github.com/user', { headers: { 'Authorization': 'token ' + token } });
-    if (res.ok) {
-      authToken = token;
-      localStorage.setItem('zulri_admin_token', token);
-      $('token-section').hidden = true;
-      $('admin-interface').hidden = false;
-      notify('Token guardado');
-      initApp();
-    } else {
-      notify('Token inválido', 'error');
-    }
+    const t = $('gh-token').value.trim();
+    if (!t) return;
+    $('save-token').disabled = true; $('save-token').textContent = '⏳ Validando...';
+    const r = await validateToken(t);
+    $('save-token').disabled = false; $('save-token').textContent = 'Validar y Guardar';
+    if (r.valid) { authToken=t; localStorage.setItem('zulri_admin_token',t); notify('Token guardado'); checkToken(); }
+    else showStatus($('token-status'),r.message,'error');
   });
 
-  $('btn-clear-token').addEventListener('click', () => {
-    localStorage.removeItem('zulri_admin_token');
-    location.reload();
+  $('change-token').addEventListener('click', () => {
+    $('admin-interface').hidden=true; $('token-section').hidden=false; $('gh-token').value=authToken;
   });
 
   // === TABS ===
@@ -291,226 +408,300 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       tab.classList.add('active');
-      $('tab-' + tab.dataset.tab).classList.add('active');
-      if (tab.dataset.tab === 'dependientes') loadUsers();
-      if (tab.dataset.tab === 'logs') renderLogs();
+      $('tab-'+tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab==='edit') renderEditList();
+      if (tab.dataset.tab==='dep') loadUsers();
+      if (tab.dataset.tab==='logs') loadLogs();
+      if (editFormOpen) closeEditForm();
     });
   });
 
-  // === PRODUCTS ===
+  $('dark-toggle').addEventListener('change', () => {
+    const d = $('dark-toggle').checked;
+    localStorage.setItem('zulri_dark_mode', d?'true':'false');
+    applyDark(d);
+    notify(d?'Modo oscuro activado':'Modo claro activado');
+  });
+
+  // === INIT ===
   async function initApp() {
     try {
       products = await apiGet('data/products.json');
-      if (!products) {
-        products = { tienda: { nombre: "ZulRi", whatsapp: "5353745048" }, productos: [] };
-        await apiPut('data/products.json', products, 'Init products');
-      }
-      renderProducts();
-      // Init logs file if not exists
-      if (!await apiGet('data/logs.json')) await apiPut('data/logs.json', [], 'Init logs');
-      // Init users file if not exists
-      if (!await apiGet('data/users.json')) await apiPut('data/users.json', [], 'Init users');
-    } catch (e) { notify('Error cargando datos', 'error'); }
+      if (!products) { products = {tienda:{nombre:"ZulRi Supermarket",whatsapp:"5353745048",ubicacion:"Guanajay, Artemisa",horario:"Lun-Sáb 9am-6pm",tasa_cup:0}, productos:[]}; await apiPut('data/products.json',products,'Init'); }
+      if (!await apiGet('data/logs.json')) await apiPut('data/logs.json',[],'Init logs');
+      if (!await apiGet('data/users.json')) await apiPut('data/users.json',[],'Init users');
+      notify('Catálogo cargado ('+products.productos.length+' productos)');
+    } catch(e) { notify('Error cargando datos','error'); }
   }
 
-  function renderProducts() {
-    const list = $('product-list');
-    if (!products.productos.length) { list.innerHTML = '<p class="muted">Sin productos</p>'; return; }
-    list.innerHTML = products.productos.map((p, i) => `
-      <div class="list-item">
-        <div class="list-info"><h4>${p.nombre}</h4><p>${p.precio} USD · ${p.categoria}</p></div>
-        <div class="list-actions">
-          <button class="btn azul btn-small" onclick="editProd(${i})">✏️</button>
-          <button class="btn danger btn-small" onclick="askDeleteProd(${i})">🗑</button>
-        </div>
-      </div>
-    `).join('');
+  // === FOTOS ===
+  function renderPhotos(arr, carousel, counter, saveBtn) {
+    counter.textContent = arr.length+' / '+MAX_PHOTOS+' fotos';
+    const pending = arr.filter(p=>p.startsWith('data:')).length;
+    let html = arr.map((url,i) => {
+      const up = url.startsWith('data:');
+      return '<div class="photo-item'+(up?' photo-uploading':'')+'"><span class="photo-order">'+(i+1)+'</span><img src="'+url+'"><div class="photo-controls"><button class="photo-ctrl-btn" data-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button class="photo-ctrl-btn" data-down="'+i+'" '+(i===arr.length-1?'disabled':'')+'>↓</button></div><button class="photo-remove" data-rm="'+i+'">✕</button>'+(up?'<div class="photo-spinner"></div>':'')+'</div>';
+    }).join('');
+    if (pending > 0) {
+      const pct = Math.round(((arr.length-pending)/arr.length)*100);
+      html += '<div class="upload-progress-bar"><div class="upload-progress-fill" style="width:'+pct+'%"></div></div>';
+      html += '<div class="upload-status">Subiendo '+(arr.length-pending)+' de '+arr.length+' ('+pct+'%)</div>';
+    }
+    carousel.innerHTML = html;
+    if (saveBtn) saveBtn.disabled = pending > 0;
   }
 
-  window.editProd = (i) => {
+  function bindPhotoEvents(arr, carousel, counter, saveBtn, renderFn) {
+    carousel.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', async () => {
+      const i = parseInt(b.dataset.rm);
+      const url = arr[i];
+      arr.splice(i,1);
+      renderFn();
+      if (url && url.includes('raw.githubusercontent.com')) { try { await deleteImage(url); notify('Foto eliminada del servidor'); } catch(e){} }
+    }));
+    carousel.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => {
+      const i = parseInt(b.dataset.up);
+      if (i>0) { const t=arr[i-1]; arr[i-1]=arr[i]; arr[i]=t; renderFn(); }
+    }));
+    carousel.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => {
+      const i = parseInt(b.dataset.down);
+      if (i<arr.length-1) { const t=arr[i+1]; arr[i+1]=arr[i]; arr[i]=t; renderFn(); }
+    }));
+  }
+
+  function renderAddPhotos() { renderPhotos(addPhotos, $('add-photo-carousel'), $('add-photo-counter'), $('add-save')); bindPhotoEvents(addPhotos, $('add-photo-carousel'), $('add-photo-counter'), $('add-save'), renderAddPhotos); }
+  function renderEditPhotos() { renderPhotos(editPhotos, $('edit-photo-carousel'), $('edit-photo-counter'), $('edit-save')); bindPhotoEvents(editPhotos, $('edit-photo-carousel'), $('edit-photo-counter'), $('edit-save'), renderEditPhotos); }
+
+  $('add-image').addEventListener('change', e => {
+    const files = Array.from(e.target.files);
+    const rem = MAX_PHOTOS - addPhotos.length;
+    files.slice(0,rem).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const idx = addPhotos.length;
+        addPhotos[idx] = ev.target.result;
+        renderAddPhotos();
+        uploadImage(ev.target.result, 'prod-'+Date.now()+'-'+idx+'.jpg').then(url => {
+          addPhotos[idx] = url; renderAddPhotos();
+          if (!addPhotos.some(p=>p.startsWith('data:'))) notify('✓ Fotos subidas');
+        }).catch(err => { notify('Error: '+err.message,'error'); addPhotos.splice(idx,1); renderAddPhotos(); });
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  });
+
+  $('edit-image').addEventListener('change', e => {
+    const files = Array.from(e.target.files);
+    const rem = MAX_PHOTOS - editPhotos.length;
+    files.slice(0,rem).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const idx = editPhotos.length;
+        editPhotos[idx] = ev.target.result;
+        renderEditPhotos();
+        uploadImage(ev.target.result, 'prod-'+Date.now()+'-'+idx+'.jpg').then(url => {
+          editPhotos[idx] = url; renderEditPhotos();
+          if (!editPhotos.some(p=>p.startsWith('data:'))) notify('✓ Fotos subidas');
+        }).catch(err => { notify('Error: '+err.message,'error'); editPhotos.splice(idx,1); renderEditPhotos(); });
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  });
+
+  // === PRODUCTOS ===
+  async function saveProducts(msg) {
+    await apiPut('data/products.json', products, msg);
+    await addLog(msg, products.productos.length+' productos');
+  }
+
+  $('add-save').addEventListener('click', async () => {
+    if (addPhotos.some(p=>p.startsWith('data:'))) return notify('Espera a que suban las fotos','error');
+    const name=$('add-name').value.trim(), price=parseFloat($('add-price').value), cat=$('add-cat').value;
+    if (!name||!price||!cat) return showStatus($('add-status'),'Faltan datos','error');
+    const id='prod-'+Date.now();
+    products.productos.push({id, nombre:name, precio:price, precio_anterior:parseFloat($('add-old-price').value)||null, categoria:cat, disponible:$('add-avail').value==='true', descripcion:$('add-desc').value.trim(), fotos:[...addPhotos], foto:addPhotos[0]||'', destacado:false});
+    await saveProducts('Producto creado: '+name);
+    notify('✓ "'+name+'" agregado');
+    $('add-name').value=''; $('add-price').value=''; $('add-old-price').value=''; $('add-cat').value=''; $('add-desc').value='';
+    addPhotos=[]; renderAddPhotos();
+  });
+
+  function renderEditList() {
+    const list = $('edit-product-list');
+    if (!products.productos.length) { list.innerHTML='<p class="muted">Sin productos</p>'; return; }
+    list.innerHTML = products.productos.map((p,i) => {
+      const ph = Array.isArray(p.fotos)&&p.fotos.length ? p.fotos[0] : (p.foto||'');
+      return '<div class="list-item"><div class="list-thumb">'+(ph?'<img src="'+ph+'">':'')+'</div><div class="list-info"><h4>'+p.nombre+'</h4><p>'+p.precio+' USD · '+p.categoria+'</p></div><div class="list-actions"><button class="btn azul btn-small" data-edit="'+i+'">✏️</button><button class="btn danger btn-small" data-del="'+i+'">🗑</button></div></div>';
+    }).join('');
+    list.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openEditForm(parseInt(b.dataset.edit))));
+    list.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => askDelete(parseInt(b.dataset.del))));
+  }
+
+  function openEditForm(i) {
     const p = products.productos[i];
     $('edit-id').value = i;
-    $('p-name').value = p.nombre; $('p-price').value = p.precio;
-    $('p-old-price').value = p.precio_anterior || ''; $('p-cat').value = p.categoria;
-    $('p-avail').value = p.disponible.toString(); $('p-desc').value = p.descripcion || '';
-    $('form-title').textContent = '✏️ Editando: ' + p.nombre;
-    $('btn-cancel-edit').hidden = false;
+    $('edit-label').textContent = p.nombre;
+    $('edit-name').value = p.nombre; $('edit-price').value = p.precio;
+    $('edit-old-price').value = p.precio_anterior||''; $('edit-cat').value = p.categoria;
+    $('edit-avail').value = p.disponible.toString(); $('edit-desc').value = p.descripcion||'';
+    editPhotos = Array.isArray(p.fotos) ? [...p.fotos] : (p.foto?[p.foto]:[]);
+    renderEditPhotos();
+    $('edit-list-view').hidden = true; $('edit-form-view').hidden = false;
+    editFormOpen = true;
+    history.pushState({editForm:true},'');
     window.scrollTo(0,0);
-  };
+  }
 
-  window.askDeleteProd = (i) => {
-    pendingDelete = { type: 'prod', index: i };
-    $('delete-modal-text').textContent = `Se eliminará "${products.productos[i].nombre}".`;
+  function closeEditForm() {
+    $('edit-form-view').hidden=true; $('edit-list-view').hidden=false;
+    editPhotos=[]; editFormOpen=false;
+  }
+
+  $('edit-back').addEventListener('click', () => { closeEditForm(); if(window.history.state&&window.history.state.editForm) history.back(); });
+
+  $('edit-save').addEventListener('click', async () => {
+    if (editPhotos.some(p=>p.startsWith('data:'))) return notify('Espera a que suban las fotos','error');
+    const name=$('edit-name').value.trim(), price=parseFloat($('edit-price').value), cat=$('edit-cat').value, idx=parseInt($('edit-id').value);
+    if (!name||!price||!cat) return showStatus($('edit-status'),'Faltan datos','error');
+    const p = products.productos[idx];
+    products.productos[idx] = {id:p.id, nombre:name, precio:price, precio_anterior:parseFloat($('edit-old-price').value)||null, categoria:cat, disponible:$('edit-avail').value==='true', descripcion:$('edit-desc').value.trim(), fotos:[...editPhotos], foto:editPhotos[0]||'', destacado:false};
+    await saveProducts('Producto editado: '+name);
+    notify('✓ "'+name+'" actualizado');
+    closeEditForm();
+  });
+
+  function askDelete(i) {
+    pendingDelete = {type:'prod', index:i};
+    $('modal-text').textContent = 'Se eliminará "'+products.productos[i].nombre+'".';
     $('delete-modal').classList.add('show');
-  };
-
-  $('btn-cancel-edit').addEventListener('click', () => {
-    $('edit-id').value = '';
-    $('form-title').textContent = '➕ Agregar Producto';
-    $('btn-cancel-edit').hidden = true;
-    ['p-name','p-price','p-old-price','p-desc'].forEach(id => $(id).value = '');
-    $('p-cat').value = ''; $('p-avail').value = 'true';
-  });
-
-  $('btn-save-prod').addEventListener('click', async () => {
-    const name = $('p-name').value.trim();
-    const price = parseFloat($('p-price').value);
-    const cat = $('p-cat').value;
-    if (!name || !price || !cat) return notify('Faltan datos obligatorios', 'error');
-
-    const newProd = {
-      id: $('edit-id').value ? products.productos[$('edit-id').value].id : 'prod-' + Date.now(),
-      nombre: name, precio: price, precio_anterior: parseFloat($('p-old-price').value) || null,
-      categoria: cat, disponible: $('p-avail').value === 'true', descripcion: $('p-desc').value.trim(),
-      foto: $('edit-id').value ? products.productos[$('edit-id').value].foto : '',
-      fotos: $('edit-id').value ? products.productos[$('edit-id').value].fotos : []
-    };
-
-    const isEdit = $('edit-id').value !== '';
-    if (isEdit) {
-      products.productos[$('edit-id').value] = newProd;
-      await addLog('Producto Editado', `${name} - $${price}`);
-    } else {
-      products.productos.push(newProd);
-      await addLog('Producto Creado', `${name} - $${price}`);
-    }
-
-    try {
-      await apiPut('data/products.json', products, isEdit ? 'Update prod' : 'New prod');
-      notify(isEdit ? 'Producto actualizado' : 'Producto creado');
-      $('btn-cancel-edit').click();
-      renderProducts();
-    } catch (e) { notify('Error al guardar', 'error'); }
-  });
+  }
 
   $('modal-cancel').addEventListener('click', () => $('delete-modal').classList.remove('show'));
+  $('delete-modal').addEventListener('click', e => { if(e.target===$('delete-modal')) $('delete-modal').classList.remove('show'); });
+
   $('modal-confirm').addEventListener('click', async () => {
     $('delete-modal').classList.remove('show');
-    if (pendingDelete) {
-      if (pendingDelete.type === 'prod') {
-        const p = products.productos[pendingDelete.index];
-        products.productos.splice(pendingDelete.index, 1);
-        await apiPut('data/products.json', products, 'Delete prod');
-        await addLog('Producto Eliminado', p.nombre);
-        renderProducts();
-        notify('Producto eliminado');
-      } else if (pendingDelete.type === 'user') {
-        users.splice(pendingDelete.index, 1);
-        await apiPut('data/users.json', users, 'Delete user');
-        await addLog('Dependiente Eliminado', pendingDelete.name);
-        renderUsers();
-        notify('Dependiente eliminado');
-      } else if (pendingDelete.type === 'log') {
-        logs = logs.filter(l => l.id !== pendingDelete.id);
-        await apiPut('data/logs.json', logs, 'Delete log');
-        renderLogs();
-      }
-      pendingDelete = null;
+    if (!pendingDelete) return;
+    if (pendingDelete.type==='prod') {
+      const p = products.productos[pendingDelete.index];
+      const photos = Array.isArray(p.fotos)?p.fotos:(p.foto?[p.foto]:[]);
+      for (const url of photos) { try { await deleteImage(url); } catch(e){} }
+      products.productos.splice(pendingDelete.index,1);
+      await saveProducts('Producto eliminado: '+p.nombre);
+      notify('✓ Producto eliminado');
+      renderEditList();
+    } else if (pendingDelete.type==='user') {
+      users.splice(pendingDelete.index,1);
+      await apiPut('data/users.json',users,'Eliminar dependiente');
+      await addLog('Dependiente eliminado',pendingDelete.name);
+      notify('✓ Dependiente eliminado');
+      renderUsers();
+    } else if (pendingDelete.type==='log') {
+      logs = logs.filter(l=>l.id!==pendingDelete.id);
+      await apiPut('data/logs.json',logs,'Borrar log');
+      renderLogs();
     }
+    pendingDelete = null;
   });
 
   // === DEPENDIENTES ===
   async function loadUsers() {
-    try {
-      users = await apiGet('data/users.json') || [];
-      renderUsers();
-    } catch (e) { notify('Error cargando usuarios', 'error'); }
+    try { users = await apiGet('data/users.json')||[]; renderUsers(); } catch(e) { notify('Error cargando usuarios','error'); }
   }
 
   function renderUsers() {
     const list = $('dep-list');
-    if (!users.length) { list.innerHTML = '<p class="muted">Sin dependientes</p>'; return; }
-    list.innerHTML = users.map((u, i) => `
-      <div class="list-item">
-        <div class="list-info"><h4>${u.username}</h4><p>Contraseña: ••••••••</p></div>
-        <div class="list-actions">
-          <button class="btn azul btn-small" onclick="editUser(${i})">✏️</button>
-          <button class="btn danger btn-small" onclick="askDeleteUser(${i})">🗑</button>
-        </div>
-      </div>
-    `).join('');
+    if (!users.length) { list.innerHTML='<p class="muted">Sin dependientes</p>'; return; }
+    list.innerHTML = users.map((u,i) => '<div class="list-item"><div class="list-info"><h4>'+u.username+'</h4><p>Contraseña: ••••••••</p></div><div class="list-actions"><button class="btn azul btn-small" data-uedit="'+i+'">✏️</button><button class="btn danger btn-small" data-udel="'+i+'">🗑</button></div></div>').join('');
+    list.querySelectorAll('[data-uedit]').forEach(b => b.addEventListener('click', () => editUser(parseInt(b.dataset.uedit))));
+    list.querySelectorAll('[data-udel]').forEach(b => b.addEventListener('click', () => {
+      const i = parseInt(b.dataset.udel);
+      pendingDelete = {type:'user',index:i,name:users[i].username};
+      $('modal-text').textContent = 'Se eliminará a "'+users[i].username+'". No podrá entrar más.';
+      $('delete-modal').classList.add('show');
+    }));
   }
 
-  window.editUser = (i) => {
-    $('dep-edit-user').value = i;
+  function editUser(i) {
+    $('dep-edit-idx').value = i;
     $('dep-name').value = users[i].username;
-    $('dep-pass').value = ''; // No se puede recuperar
-    $('dep-form-title').textContent = '✏️ Editar Contraseña';
-    $('btn-cancel-dep').hidden = false;
-  };
+    $('dep-pass').value = '';
+    $('dep-form-title').textContent = '✏️ Cambiar contraseña';
+    $('dep-cancel').hidden = false;
+  }
 
-  window.askDeleteUser = (i) => {
-    pendingDelete = { type: 'user', index: i, name: users[i].username };
-    $('delete-modal-text').textContent = `Se eliminará a "${users[i].username}". No podrá entrar más.`;
-    $('delete-modal').classList.add('show');
-  };
-
-  $('btn-cancel-dep').addEventListener('click', () => {
-    $('dep-edit-user').value = '';
-    $('dep-form-title').textContent = '➕ Crear Dependiente';
-    $('btn-cancel-dep').hidden = true;
-    $('dep-name').value = ''; $('dep-pass').value = '';
+  $('dep-cancel').addEventListener('click', () => {
+    $('dep-edit-idx').value=''; $('dep-form-title').textContent='➕ Crear Dependiente';
+    $('dep-cancel').hidden=true; $('dep-name').value=''; $('dep-pass').value='';
   });
 
-  $('btn-save-dep').addEventListener('click', async () => {
+  $('dep-save').addEventListener('click', async () => {
     const username = $('dep-name').value.trim().toLowerCase();
     const pass = $('dep-pass').value;
-    if (!username || pass.length < 4) return notify('Usuario válido y pass (min 4)', 'error');
-
-    const hashedPass = await sha256(pass);
-    const isEdit = $('dep-edit-user').value !== '';
-
+    if (!username||pass.length<4) return showStatus($('dep-status'),'Usuario y pass (mín 4)','error');
+    const hash = await sha256(pass);
+    const isEdit = $('dep-edit-idx').value !== '';
     if (isEdit) {
-      users[$('dep-edit-user').value].password = hashedPass;
-      await addLog('Contraseña Actualizada', `Usuario: ${username}`);
+      users[$('dep-edit-idx').value].password = hash;
+      await addLog('Contraseña actualizada', username);
     } else {
-      if (users.find(u => u.username === username)) return notify('El usuario ya existe', 'error');
-      users.push({ username, password: hashedPass });
-      await addLog('Dependiente Creado', username);
+      if (users.find(u=>u.username===username)) return showStatus($('dep-status'),'Ya existe','error');
+      users.push({username, password:hash});
+      await addLog('Dependiente creado', username);
     }
-
-    try {
-      await apiPut('data/users.json', users, isEdit ? 'Update user' : 'New user');
-      notify(isEdit ? 'Contraseña actualizada' : 'Dependiente creado');
-      $('btn-cancel-dep').click();
-      renderUsers();
-    } catch (e) { notify('Error al guardar', 'error'); }
+    await apiPut('data/users.json',users,isEdit?'Update user':'New user');
+    notify(isEdit?'Contraseña actualizada':'✓ Dependiente creado');
+    $('dep-cancel').click();
+    renderUsers();
   });
 
   // === LOGS ===
-  async function renderLogs() {
-    try {
-      logs = await apiGet('data/logs.json') || [];
-      const list = $('logs-list');
-      if (!logs.length) { list.innerHTML = '<p class="muted">Sin actividad</p>'; return; }
-      list.innerHTML = logs.map(l => `
-        <div class="log-item">
-          <div class="log-content">
-            <strong>${l.action}</strong>
-            <span>${l.details} — ${l.user} · ${l.date}</span>
-          </div>
-          <button class="log-delete" onclick="askDeleteLog(${l.id})">✕</button>
-        </div>
-      `).join('');
-    } catch (e) { console.error(e); }
+  async function loadLogs() {
+    try { logs = await apiGet('data/logs.json')||[]; renderLogs(); } catch(e) {}
   }
 
-  window.askDeleteLog = (id) => {
-    pendingDelete = { type: 'log', id: id };
-    $('delete-modal-text').textContent = '¿Borrar esta notificación?';
-    $('delete-modal').classList.add('show');
-  };
+  function renderLogs() {
+    const list = $('logs-list');
+    if (!logs.length) { list.innerHTML='<p class="muted">Sin actividad</p>'; return; }
+    list.innerHTML = logs.map(l => '<div class="log-item"><div class="log-content"><strong>'+l.action+'</strong><span>'+l.details+' — '+l.user+' · '+l.date+'</span></div><button class="log-delete" data-lid="'+l.id+'">✕</button></div>').join('');
+    list.querySelectorAll('[data-lid]').forEach(b => b.addEventListener('click', () => {
+      pendingDelete = {type:'log',id:parseInt(b.dataset.lid)};
+      $('modal-text').textContent = '¿Borrar esta notificación?';
+      $('delete-modal').classList.add('show');
+    }));
+  }
 
-  $('btn-clear-logs').addEventListener('click', async () => {
-    if (confirm('¿Borrar TODO el historial?')) {
-      logs = [];
-      await apiPut('data/logs.json', logs, 'Clear logs');
-      renderLogs();
-      notify('Historial borrado');
-    }
+  $('logs-clear').addEventListener('click', async () => {
+    logs = [];
+    await apiPut('data/logs.json',logs,'Clear logs');
+    renderLogs();
+    notify('Historial borrado');
   });
 
+  // Botón atrás
+  window.addEventListener('popstate', () => { if(editFormOpen) closeEditForm(); });
+
+  checkToken();
 });
+
+// PWA
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+let deferredPrompt;
+const installBtn = document.getElementById('install-btn');
+const installScreen = document.getElementById('install-screen');
+const appContent = document.getElementById('app-content');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt=e; installBtn.disabled=false; installBtn.textContent='📲 Instalar aplicación'; });
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) { document.getElementById('install-hint').textContent='Menú → Agregar a pantalla de inicio'; return; }
+  deferredPrompt.prompt();
+  const r = await deferredPrompt.userChoice;
+  if (r.outcome==='accepted') { installBtn.textContent='⏳ Instalando...'; installBtn.disabled=true; }
+  deferredPrompt=null;
+});
+window.addEventListener('appinstalled', () => { installScreen.innerHTML='<div style="text-align:center"><img src="logo.png" width="120" height="120" style="border-radius:28px;margin-bottom:30px"><h1 style="font-size:2rem">✓ Instalada</h1><p style="color:var(--text-soft)">Busca ZulRi Admin en tu inicio</p></div>'; });
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) { installScreen.classList.add('hidden'); appContent.hidden=false; }
 </script>
 </body>
 </html>
