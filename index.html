@@ -103,6 +103,13 @@
 .global-toast.success{border-color:var(--success);background:rgba(52,199,89,.1)}
 .global-toast.error{border-color:var(--danger);background:rgba(255,59,48,.1)}
 @keyframes toastDown{from{transform:translate(-50%,-20px);opacity:0}}
+.photo-uploading{position:relative;opacity:.6}
+.photo-spinner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);border-radius:12px;z-index:5}
+.photo-spinner::after{content:"";width:28px;height:28px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-uploading{opacity:.5;pointer-events:none;position:relative}
+.btn-uploading::after{content:"⏳ Subiendo...";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);border-radius:980px;font-size:.85rem;color:#fff}
+.upload-progress{font-size:.8rem;color:var(--accent);margin-top:6px;font-weight:600}
 </style>
 </head>
 <body>
@@ -590,7 +597,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function renderEditPhotos() {
     editPhotoCounter.textContent = editPhotos.length + ' / ' + MAX_PHOTOS + ' fotos';
-    editPhotoCarousel.innerHTML = editPhotos.map((url, i) => '<div class="photo-item"><span class="photo-order">' + (i+1) + '</span><img src="' + url + '" alt="Foto ' + (i+1) + '"><div class="photo-controls"><button class="photo-ctrl-btn" data-up="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button><button class="photo-ctrl-btn" data-down="' + i + '" ' + (i === editPhotos.length - 1 ? 'disabled' : '') + '>↓</button></div><button class="photo-remove" data-rm="' + i + '">✕</button></div>').join('');
+    editPhotoCarousel.innerHTML = editPhotos.map((url, i) => {
+      const isUploading = url.startsWith('data:');
+      return '<div class="photo-item' + (isUploading ? ' photo-uploading' : '') + '"><span class="photo-order">' + (i+1) + '</span><img src="' + url + '" alt="Foto ' + (i+1) + '"><div class="photo-controls"><button class="photo-ctrl-btn" data-up="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button><button class="photo-ctrl-btn" data-down="' + i + '" ' + (i === editPhotos.length - 1 ? 'disabled' : '') + '>↓</button></div><button class="photo-remove" data-rm="' + i + '">✕</button>' + (isUploading ? '<div class="photo-spinner"></div>' : '') + '</div>';
+    }).join('');
     editPhotoCarousel.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => removeEditPhoto(parseInt(b.dataset.rm))));
     editPhotoCarousel.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const i = parseInt(b.dataset.up); if (i > 0) { const tmp = editPhotos[i-1]; editPhotos[i-1] = editPhotos[i]; editPhotos[i] = tmp; renderEditPhotos(); } }));
     editPhotoCarousel.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => { const i = parseInt(b.dataset.down); if (i < editPhotos.length - 1) { const tmp = editPhotos[i+1]; editPhotos[i+1] = editPhotos[i]; editPhotos[i] = tmp; renderEditPhotos(); } }));
@@ -627,20 +637,40 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  editImageInput.addEventListener('change', e => {
+    editImageInput.addEventListener('change', e => {
     const files = Array.from(e.target.files);
     const remaining = MAX_PHOTOS - editPhotos.length;
     const toAdd = files.slice(0, remaining);
-    let loaded = 0;
-    toAdd.forEach(file => {
+    if (toAdd.length === 0) { editImageInput.value = ''; return; }
+
+    // Agregar placeholders data: para que aparezca el spinner
+    const placeholders = [];
+    toAdd.forEach((file, i) => {
       const reader = new FileReader();
-      reader.onload = ev => { editPhotos.push(ev.target.result); loaded++; if (loaded === toAdd.length) renderEditPhotos(); };
+      reader.onload = ev => {
+        const idx = editPhotos.length;
+        editPhotos[idx] = ev.target.result; // data: (mientras se sube)
+        renderEditPhotos();
+        placeholders[i] = { idx: idx, data: ev.target.result };
+        // Subir automáticamente a GitHub
+        uploadImage(ev.target.result, 'prod-' + Date.now() + '-' + idx + '.jpg')
+          .then(url => {
+            editPhotos[idx] = url; // reemplaza data: por URL real
+            renderEditPhotos();
+            const stillPending = editPhotos.filter(p => p.startsWith('data:')).length;
+            if (stillPending === 0) notify('✓ Todas las fotos subidas', 'success');
+            else notify('Subiendo foto ' + (toAdd.length - stillPending) + ' de ' + toAdd.length, 'success');
+          })
+          .catch(err => {
+            notify('❌ Error subiendo foto: ' + err.message, 'error');
+          });
+      };
       reader.readAsDataURL(file);
     });
     editImageInput.value = '';
   });
 
-  editSaveBtn.addEventListener('click', async () => {
+    editSaveBtn.addEventListener('click', async () => {
     const name = editName.value.trim();
     const price = parseFloat(editPrice.value);
     const oldPrice = parseFloat(editOldPrice.value) || null;
@@ -649,14 +679,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const desc = editDesc.value.trim();
     const idx = parseInt(editId.value);
     if (!name || !price || !category) { showStatus(editStatus, '❌ Completa nombre, precio y categoría', 'error'); return; }
-    const p = products[idx];
-    let finalPhotos = [];
-    for (const photo of editPhotos) {
-      if (photo.startsWith('data:')) {
-        try { const url = await uploadImage(photo, p.id + '-' + Date.now() + '.jpg'); finalPhotos.push(url); }
-        catch (e) { showStatus(editStatus, '❌ Error subiendo foto: ' + e.message, 'error'); return; }
-      } else { finalPhotos.push(photo); }
+
+    // Verificar si hay fotos subiendo
+    const pendingPhotos = editPhotos.filter(p => p.startsWith('data:'));
+    if (pendingPhotos.length > 0) {
+      notify('⏳ Espera a que se suban todas las fotos (' + pendingPhotos.length + ' pendiente' + (pendingPhotos.length > 1 ? 's' : '') + ')', 'error');
+      return;
     }
+
+    const p = products[idx];
+    let finalPhotos = [...editPhotos]; // ya todas son URLs de GitHub
+
     products[idx] = { id: p.id, nombre: name, precio: price, precio_anterior: oldPrice, categoria: category, descripcion: desc, fotos: finalPhotos, foto: finalPhotos[0] || '', disponible: available, destacado: false };
     await saveProducts();
     notify('✓ Producto "' + name + '" actualizado correctamente', 'success');
@@ -731,22 +764,23 @@ document.addEventListener('DOMContentLoaded', function() {
     return 'https://raw.githubusercontent.com/' + CONFIG.user + '/' + CONFIG.repo + '/' + CONFIG.branch + '/' + path;
   }
 
-  addSaveBtn.addEventListener('click', async () => {
+    addSaveBtn.addEventListener('click', async () => {
     const name = addName.value.trim();
     const price = parseFloat(addPrice.value);
     const oldPrice = parseFloat(addOldPrice.value) || null;
     const category = addCategory.value;
     const available = addAvailable.value === 'true';
     const desc = addDesc.value.trim();
+
+    const pendingPhotos = addPhotos.filter(p => p.startsWith('data:'));
+    if (pendingPhotos.length > 0) {
+      notify('⏳ Espera a que se suban todas las fotos (' + pendingPhotos.length + ' pendiente' + (pendingPhotos.length > 1 ? 's' : '') + ')', 'error');
+      return;
+    }
+
     if (!name || !price || !category) { showStatus(addStatus, '❌ Completa nombre, precio y categoría', 'error'); return; }
     const id = 'prod-' + Date.now();
-    let finalPhotos = [];
-    for (const photo of addPhotos) {
-      if (photo.startsWith('data:')) {
-        try { const url = await uploadImage(photo, id + '-' + Date.now() + '-' + finalPhotos.length + '.jpg'); finalPhotos.push(url); }
-        catch (e) { showStatus(addStatus, '❌ Error subiendo foto: ' + e.message, 'error'); return; }
-      } else { finalPhotos.push(photo); }
-    }
+    const finalPhotos = [...addPhotos]; // ya todas son URLs
     products.push({ id, nombre: name, precio: price, precio_anterior: oldPrice, categoria: category, descripcion: desc, fotos: finalPhotos, foto: finalPhotos[0] || '', disponible: available, destacado: false });
     await saveProducts();
     notify('✓ Producto "' + name + '" agregado correctamente', 'success');
