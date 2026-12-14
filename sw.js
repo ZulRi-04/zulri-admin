@@ -1,5 +1,5 @@
-const CACHE = 'zulri-admin-60';
-const CORE = ['./', './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'zulri-admin-70';
+const CORE = ['./', './index.html', './manifest.json', './logo.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))));
@@ -11,8 +11,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
   if (u.origin !== location.origin) return;
-  const fresh = e.request.mode === 'navigate' || u.pathname.endsWith('platform.js') || u.pathname.endsWith('manifest.json');
-  if (fresh) {
+  if (e.request.mode === 'navigate' || u.pathname.endsWith('manifest.json') || u.pathname.endsWith('index.html')) {
     e.respondWith(fetch(e.request, { cache: 'no-store' }).then(r => {
       const c = r.clone(); caches.open(CACHE).then(ch => ch.put(e.request, c)); return r;
     }).catch(() => caches.match(e.request).then(m => m || caches.match('./index.html'))));
