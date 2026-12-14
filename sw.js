@@ -1,18 +1,24 @@
-const CACHE_NAME = 'zulri-admin-v50';
-const urlsToCache = ['./', './index.html', './manifest.json', './platform.js?v=1', './logo.png', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'zulri-admin-60';
+const CORE = ['./', './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(urlsToCache)).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE_NAME).map(n => caches.delete(n)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
-  if (u.hostname === 'api.github.com' || u.hostname === 'raw.githubusercontent.com') return;
-  if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE_NAME).then(ch => ch.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then(m => m || caches.match('./index.html'))));
+  if (u.origin !== location.origin) return;
+  const fresh = e.request.mode === 'navigate' || u.pathname.endsWith('platform.js') || u.pathname.endsWith('manifest.json');
+  if (fresh) {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }).then(r => {
+      const c = r.clone(); caches.open(CACHE).then(ch => ch.put(e.request, c)); return r;
+    }).catch(() => caches.match(e.request).then(m => m || caches.match('./index.html'))));
     return;
   }
-  e.respondWith(caches.match(e.request).then(c => c || fetch(e.request)));
+  e.respondWith(caches.match(e.request).then(c => c || fetch(e.request).then(r => {
+    const cp = r.clone(); caches.open(CACHE).then(ch => ch.put(e.request, cp)); return r;
+  })));
 });
