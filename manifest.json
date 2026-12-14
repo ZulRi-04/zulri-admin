@@ -1,15 +1,22 @@
 {
-  "name": "ZulRi Admin Panel",
+  "id": "/zulri-admin/",
+  "name": "ZulRi Admin",
   "short_name": "ZulRi Admin",
-  "description": "Panel de administración privado de ZulRi Supermarket",
+  "description": "Panel de administración de ZulRi Supermarket",
   "start_url": "/zulri-admin/",
+  "scope": "/zulri-admin/",
   "display": "standalone",
-  "background_color": "#e8e8ed",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#05080f",
   "theme_color": "#0071e3",
   "orientation": "portrait",
   "lang": "es",
-  "scope": "/zulri-admin/",
   "icons": [
-    { "src": "/zulri-admin/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "/zulri-admin/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/zulri-admin/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/zulri-admin/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://zulri-04.github.io/zulri-admin/manifest.json" }
   ]
 }
