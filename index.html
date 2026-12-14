@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0071e3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ZulRi Admin">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.png" type="image/png">
@@ -26,6 +27,13 @@ h1,h2,h3{font-weight:650;letter-spacing:-.01em}h1{font-size:1.4rem}h3{font-size:
 ::-webkit-scrollbar-track{background:var(--surface-2);border-radius:20px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--blue2),var(--deep));border-radius:20px;border:2px solid var(--surface-2)}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--teal),var(--magenta))}
+.backbtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);color:var(--blue2);cursor:pointer;flex-shrink:0;transition:all .22s;padding:0}
+.backbtn:hover{border-color:var(--blue2);box-shadow:0 0 0 4px rgba(41,151,255,.12);transform:translateX(-2px)}
+.backbtn:active{transform:scale(.94)}
+.backbtn svg{width:16px;height:16px}
+.backrow{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.backrow h3{margin:0;flex:1;min-width:0}
+.modal-back{position:absolute;top:12px;left:12px}
 .ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:var(--amb);transition:opacity .5s}
 .ambient b{position:absolute;display:block;border-radius:50%;filter:blur(80px);mix-blend-mode:screen;animation:drift 26s ease-in-out infinite}
 .ambient b:nth-child(1){width:52vmax;height:52vmax;left:-14vmax;top:-16vmax;background:radial-gradient(circle,#0071e3 0%,transparent 68%)}
@@ -40,7 +48,7 @@ html:not(.dark) .ambient b{mix-blend-mode:normal;opacity:.42}
 .portal .ambient{opacity:.85}
 .pcard{position:relative;z-index:2;width:100%;max-width:400px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:26px;padding:32px 26px;text-align:center;backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
 .pcard>*{animation:rise .65s cubic-bezier(.2,.8,.25,1) both}
-.pcard>*:nth-child(2){animation-delay:.07s}.pcard>*:nth-child(3){animation-delay:.13s}.pcard>*:nth-child(4){animation-delay:.19s}.pcard>*:nth-child(5){animation-delay:.25s}.pcard>*:nth-child(6){animation-delay:.31s}.pcard>*:nth-child(7){animation-delay:.37s}
+.pcard>*:nth-child(2){animation-delay:.06s}.pcard>*:nth-child(3){animation-delay:.12s}.pcard>*:nth-child(4){animation-delay:.18s}.pcard>*:nth-child(5){animation-delay:.24s}.pcard>*:nth-child(6){animation-delay:.3s}.pcard>*:nth-child(7){animation-delay:.36s}.pcard>*:nth-child(8){animation-delay:.42s}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .logo-ring{position:relative;width:104px;height:104px;margin:0 auto 20px;border-radius:30px;display:grid;place-items:center}
 .logo-ring::before{content:"";position:absolute;inset:-3px;border-radius:33px;background:conic-gradient(from 0deg,#0071e3,#00e0c6,#ff2d92,#ff9f0a,#0071e3);animation:spin 7s linear infinite;filter:blur(1px)}
@@ -54,6 +62,8 @@ html:not(.dark) .ambient b{mix-blend-mode:normal;opacity:.42}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px currentColor;animation:blink 1.4s ease-in-out infinite}
 .chip[data-s="ready"] i{background:#00e0c6;animation:none}.chip[data-s="done"] i{background:var(--green);animation:none}
 @keyframes blink{50%{opacity:.25}}
+.warnbox{font-size:.8rem;line-height:1.45;color:#ffd7a1;background:rgba(255,159,10,.13);border:1px solid rgba(255,159,10,.36);border-radius:12px;padding:10px 13px;margin-bottom:14px;text-align:left}
+.warnbox b{color:#fff}
 .pbtn{display:flex;width:100%;align-items:center;justify-content:center;gap:9px;border:0;border-radius:980px;padding:16px 22px;font-size:1rem;font-weight:650;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(96deg,#0071e3,#2997ff 55%,#00c9b7);box-shadow:0 14px 36px rgba(0,113,227,.42);transition:transform .18s,box-shadow .25s,filter .25s}
 .pbtn:hover{filter:brightness(1.08);box-shadow:0 18px 46px rgba(0,113,227,.55)}
 .pbtn:active{transform:scale(.97)}
@@ -61,7 +71,12 @@ html:not(.dark) .ambient b{mix-blend-mode:normal;opacity:.42}
 .pbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.13);color:#cfe0ff;box-shadow:none;font-size:.86rem;padding:12px}
 .pbtn.ghost:hover{background:rgba(255,255,255,.07)}
 .linkish{display:block;width:100%;margin-top:14px;background:none;border:0;color:#7fb2ff;font-size:.82rem;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.linkish:hover{color:#a9d0ff}
+.iosg{display:flex;flex-direction:column;gap:9px;text-align:left;margin:14px 0 4px;animation:rise .4s}
+.iosg .r{display:flex;gap:11px;align-items:flex-start;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);border-radius:13px;padding:11px 13px}
+.iosg .n{flex:0 0 auto;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:.76rem;font-weight:700;color:#04101f;background:linear-gradient(140deg,#00e0c6,#2997ff)}
+.iosg .t{font-size:.85rem;color:#c8d5f0;line-height:1.5}
+.iosg b{color:#fff}
+.iosg svg{display:inline-block;vertical-align:-3px;width:16px;height:16px;color:#2997ff}
 .disc{overflow:hidden;max-height:0;transition:max-height .4s cubic-bezier(.2,.8,.25,1)}
 .disc.open{max-height:360px}
 .disc-in{margin-top:14px;text-align:left;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:16px}
@@ -165,7 +180,7 @@ html.dark .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.07)}
 .log-delete{background:none;border:0;color:var(--red);cursor:pointer;font-size:1rem;padding:4px}
 .modal-overlay{position:fixed;inset:0;background:rgba(4,8,18,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .28s;padding:20px}
 .modal-overlay.show{opacity:1;pointer-events:auto}
-.modal{background:var(--bg-soft);border:1px solid var(--line-2);border-radius:20px;padding:26px;max-width:400px;width:100%;text-align:center;transform:scale(.94);transition:transform .28s;box-shadow:var(--shadow-lg)}
+.modal{position:relative;background:var(--bg-soft);border:1px solid var(--line-2);border-radius:20px;padding:26px;padding-top:56px;max-width:400px;width:100%;text-align:center;transform:scale(.94);transition:transform .28s;box-shadow:var(--shadow-lg)}
 .modal-overlay.show .modal{transform:scale(1)}
 .modal p{color:var(--soft);font-size:.9rem;margin-bottom:20px}
 .modal-actions{display:flex;gap:10px}.modal-actions .btn{flex:1}
@@ -187,14 +202,21 @@ main{padding:20px var(--pad);max-width:820px;margin:0 auto}
   <div class="pcard">
     <div class="logo-ring"><img src="logo.png" alt="ZulRi"></div>
     <h1 class="ptitle">ZulRi <em>Admin</em></h1>
-    <p class="psub">El panel de administración funciona solo como aplicación instalada.</p>
+    <p class="psub" id="install-sub">El panel de administración funciona solo como aplicación instalada.</p>
     <span class="chip" id="install-chip" data-s="wait"><i></i><span id="chip-text">Preparando instalación…</span></span>
+    <div class="warnbox" id="inapp-warn" hidden>⚠ Estás dentro de otra app. Abre este enlace en <b>Safari</b> o <b>Chrome</b> para poder instalar.</div>
     <button class="pbtn" id="install-btn" disabled>⏳ Preparando…</button>
+    <div class="iosg" id="ios-guide" hidden>
+      <div class="r"><span class="n">1</span><span class="t">Toca <b>Compartir</b> <svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> en la barra de Safari.</span></div>
+      <div class="r"><span class="n">2</span><span class="t">Baja y elige <b>Añadir a pantalla de inicio</b> <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v6M9 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>.</span></div>
+      <div class="r"><span class="n">3</span><span class="t">Toca <b>Añadir</b>. Luego abre <b>ZulRi Admin</b> desde tu pantalla de inicio.</span></div>
+    </div>
     <button class="linkish" id="install-help-btn">¿No aparece el botón? Instalar manualmente</button>
     <div class="disc" id="install-help"><div class="disc-in"><ol>
       <li>Abre el menú <b>⋮</b> de Chrome.</li><li>Toca <b>Instalar aplicación</b>.</li>
       <li>Confirma con <b>Instalar</b>.</li><li>Abre <b>ZulRi Admin</b> desde tu pantalla de inicio.</li>
     </ol></div></div>
+    <button class="pbtn ghost" id="install-done-btn" style="margin-top:10px" hidden>Ya la instalé</button>
   </div>
 </div>
 
@@ -206,15 +228,15 @@ main{padding:20px var(--pad);max-width:820px;margin:0 auto}
     <p class="psub" id="locked-sub">Listo. A partir de ahora todo se hace desde la aplicación, no desde el navegador.</p>
     <span class="lockbadge">🔒 Esta página queda bloqueada</span>
     <div class="steps">
-      <div class="step"><b>1</b><span>Sal de Chrome o minimiza el navegador.</span></div>
+      <div class="step"><b>1</b><span>Sal del navegador o minimízalo.</span></div>
       <div class="step"><b>2</b><span>Busca el ícono <strong>ZulRi Admin</strong> en tu pantalla de inicio.</span></div>
       <div class="step"><b>3</b><span>Ábrelo. Ahí gestionas todo el catálogo.</span></div>
     </div>
     <button class="pbtn ghost" id="locked-help-btn">No encuentro el ícono</button>
     <div class="disc" id="locked-help"><div class="disc-in"><ol>
-      <li>Desliza hacia arriba para abrir el <b>cajón de aplicaciones</b>.</li>
-      <li>Escribe <b>ZulRi</b> en el buscador de apps.</li>
-      <li>Si no aparece, mantén presionado el ícono y arrástralo al inicio.</li>
+      <li>Desliza hasta la <b>Biblioteca de apps</b> (iPhone) o abre el <b>cajón de apps</b> (Android).</li>
+      <li>Escribe <b>ZulRi</b> en el buscador.</li>
+      <li>Mantén presionado el ícono y arrástralo a tu pantalla de inicio.</li>
     </ol></div></div>
     <button class="linkish" id="locked-reset">¿Desinstalaste la app? Volver a instalar</button>
   </div>
@@ -231,7 +253,7 @@ main{padding:20px var(--pad);max-width:820px;margin:0 auto}
 
   <main>
     <div id="token-section" class="card" hidden>
-      <h3>🔑 Token de GitHub</h3>
+      <div class="backrow"><button class="backbtn" id="token-back" hidden aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3>🔑 Token de GitHub</h3></div>
       <p class="muted" style="font-size:.85rem;margin-bottom:12px">Settings → Developer settings → Personal access tokens (scope: repo)</p>
       <div class="form-group"><input type="password" id="gh-token" placeholder="ghp_…"></div>
       <button class="btn oro grande" id="save-token">Validar y guardar</button>
@@ -284,9 +306,8 @@ main{padding:20px var(--pad);max-width:820px;margin:0 auto}
           <div id="edit-product-list"><p class="muted">Cargando…</p></div>
         </div>
         <div id="edit-form-view" hidden>
-          <button class="btn ghost" id="edit-back" style="margin-bottom:14px">← Volver</button>
+          <div class="backrow"><button class="backbtn" id="edit-back" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3 style="margin:0">✏️ <span id="edit-label"></span></h3></div>
           <div class="card">
-            <h3>✏️ Editando: <span id="edit-label"></span></h3>
             <input type="hidden" id="edit-id">
             <div class="form-group"><label>Nombre *</label><input type="text" id="edit-name"></div>
             <div class="form-row">
@@ -314,12 +335,11 @@ main{padding:20px var(--pad);max-width:820px;margin:0 auto}
 
       <div id="tab-dep" class="tab-content">
         <div class="card">
-          <h3 id="dep-form-title">➕ Crear dependiente</h3>
+          <div class="backrow"><button class="backbtn" id="dep-back" hidden aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h3 id="dep-form-title">➕ Crear dependiente</h3></div>
           <input type="hidden" id="dep-edit-idx">
           <div class="form-group"><label>Nombre de usuario *</label><input type="text" id="dep-name" placeholder="ej: juan_perez"></div>
           <div class="form-group"><label>Contraseña * (mín 4)</label><input type="password" id="dep-pass"></div>
           <button class="btn oro grande" id="dep-save">💾 Guardar</button>
-          <button class="btn ghost grande" id="dep-cancel" hidden style="margin-top:10px">Cancelar</button>
           <div id="dep-status"></div>
         </div>
         <h3>Dependientes activos</h3>
@@ -364,6 +384,7 @@ main{padding:20px var(--pad);max-width:820px;margin:0 auto}
 </div>
 
 <div class="modal-overlay" id="delete-modal"><div class="modal">
+  <button class="backbtn modal-back" id="modal-back" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <h3 id="modal-title">¿Eliminar?</h3><p id="modal-text">No se puede deshacer.</p>
   <div class="modal-actions"><button class="btn ghost" id="modal-cancel">Cancelar</button><button class="btn danger" id="modal-confirm">Eliminar</button></div>
 </div></div>
@@ -376,14 +397,16 @@ const CONFIG={user:'ZulRi-04',repo:'zulri-supermarket',branch:'main'},MAX=5,KEY=
 const $=id=>document.getElementById(id);
 let products={tienda:{},productos:[]},users=[],logs=[];
 let addPhotos=[],editPhotos=[],authToken=localStorage.getItem('zulri_admin_token')||'';
-let pending=null,editOpen=false,deferred=null,undoStash=null,undoTimer=null;
+let pending=null,editOpen=false,deferred=null,undoStash=null,undoTimer=null,tokenFromConfig=false;
 let filters={q:'',cat:'',sort:'recent'};
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INAPP=/FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter|MicroMessenger/i.test(navigator.userAgent);
+const BACK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function setDark(d){document.documentElement.classList.toggle('dark',d);localStorage.setItem('zulri_dark_mode',d?'true':'false');$('dark-toggle').checked=d;$('dark-toggle-2').checked=d;}
 setDark(localStorage.getItem('zulri_dark_mode')==='true');
 $('dark-toggle').addEventListener('change',()=>{setDark($('dark-toggle').checked);notify($('dark-toggle').checked?'Modo oscuro activado':'Modo claro activado');});
 $('dark-toggle-2').addEventListener('change',()=>{setDark($('dark-toggle-2').checked);notify($('dark-toggle-2').checked?'Modo oscuro activado':'Modo claro activado');});
-
 function notify(msg,type,action){
   const t=document.createElement('div');t.className='toast '+(type||'success');
   const s=document.createElement('span');s.textContent=(type==='error'?'⚠ ':'✓ ')+msg;t.appendChild(s);
@@ -427,7 +450,6 @@ async function addLog(action,details){
 }
 async function saveProducts(m){await apiPut('data/products.json',products,m);await addLog(m,products.productos.length+' productos en catálogo');}
 
-/* PORTAL */
 const MODES=['(display-mode: standalone)','(display-mode: fullscreen)','(display-mode: minimal-ui)','(display-mode: window-controls-overlay)'];
 function isApp(){return MODES.some(q=>matchMedia(q).matches)||navigator.standalone===true;}
 function hideAll(){['gate-install','gate-locked','app'].forEach(i=>$(i).hidden=true);}
@@ -437,48 +459,55 @@ function locked(cel){hideAll();$('gate-locked').hidden=false;document.body.class
   $('locked-title').innerHTML=cel?'Aplicación <em>instalada</em>':'Ya está <em>instalada</em>';
   $('locked-sub').textContent=cel?'Listo. A partir de ahora todo se hace desde la aplicación, no desde el navegador.':'Esta aplicación ya vive en tu teléfono. El navegador no puede usarla.';}
 async function route(){
-  if(isApp()){document.body.classList.remove('lock');hideAll();$('app').hidden=false;checkToken();return;}
-  if(await detect())locked(false);else{hideAll();$('gate-install').hidden=false;document.body.classList.remove('lock');}
+  if(isApp()){localStorage.setItem(KEY,'1');document.body.classList.remove('lock');hideAll();$('app').hidden=false;checkToken();return;}
+  if(await detect())locked(false);else{hideAll();$('gate-install').hidden=false;document.body.classList.remove('lock');iosMode();}
 }
 function chip(s,t){$('install-chip').dataset.s=s;$('chip-text').textContent=t;}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install-btn').disabled=false;$('install-btn').textContent='📲 Instalar aplicación';chip('ready','Listo para instalar');});
+function iosMode(){
+  if(INAPP)$('inapp-warn').hidden=false;
+  if(IOS){$('install-sub').textContent='En iPhone se instala desde Safari con el botón Compartir.';
+    chip('ready','Instalación desde Safari');$('install-btn').disabled=false;$('install-btn').textContent='📲 Ver pasos para instalar';
+    $('install-help-btn').hidden=true;$('install-done-btn').hidden=false;}
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(IOS)return;
+  $('install-btn').disabled=false;$('install-btn').textContent='📲 Instalar aplicación';chip('ready','Listo para instalar');});
 $('install-btn').addEventListener('click',async()=>{
+  if(IOS){$('ios-guide').hidden=!$('ios-guide').hidden;return;}
   if(!deferred){$('install-help').classList.add('open');return;}
   $('install-btn').disabled=true;$('install-btn').textContent='⏳ Instalando…';chip('wait','Instalando…');
   try{deferred.prompt();const r=await deferred.userChoice;if(r.outcome!=='accepted'){$('install-btn').disabled=false;$('install-btn').textContent='📲 Instalar aplicación';chip('ready','Listo para instalar');}}catch(e){$('install-btn').disabled=false;chip('ready','Listo para instalar');}
   deferred=null;});
 addEventListener('appinstalled',()=>{localStorage.setItem(KEY,'1');chip('done','Instalada');locked(true);});
+$('install-done-btn').addEventListener('click',()=>{localStorage.setItem(KEY,'1');locked(true);});
 $('install-help-btn').addEventListener('click',()=>$('install-help').classList.toggle('open'));
 $('locked-help-btn').addEventListener('click',()=>$('locked-help').classList.toggle('open'));
-$('locked-reset').addEventListener('click',async()=>{localStorage.removeItem(KEY);$('gate-locked').hidden=true;$('gate-install').hidden=false;document.body.classList.remove('lock');if(await detect())locked(false);});
-setTimeout(()=>{if(!deferred&&!$('gate-install').hidden){chip('wait','Usa el menú de Chrome');$('install-help').classList.add('open');}},5000);
+$('locked-reset').addEventListener('click',async()=>{localStorage.removeItem(KEY);$('gate-locked').hidden=true;$('gate-install').hidden=false;document.body.classList.remove('lock');if(await detect())locked(false);else iosMode();});
+setTimeout(()=>{if(!IOS&&!deferred&&!$('gate-install').hidden){chip('wait','Usa el menú del navegador');$('install-help').classList.add('open');}},5000);
 MODES.forEach(q=>{const m=matchMedia(q);if(m.addEventListener)m.addEventListener('change',()=>{if(m.matches)route();});});
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!isApp()&&!$('gate-install').hidden&&await detect())locked(false);});
 
-/* AUTH */
 async function validate(t){
   try{const r=await fetch('https://api.github.com/user',{headers:{'Authorization':'token '+t}});
   if(r.status===401)return{ok:false,msg:'Token inválido'};if(!r.ok)return{ok:false,msg:'Error de conexión'};
   const d=await r.json();return{ok:true,msg:'Bienvenido, '+d.login};}catch(e){return{ok:false,msg:'Error de red'};}
 }
 async function checkToken(){
-  if(!authToken){$('token-section').hidden=false;$('admin-interface').hidden=true;return;}
+  if(!authToken){$('token-section').hidden=false;$('admin-interface').hidden=true;$('token-back').hidden=true;return;}
   const r=await validate(authToken);
   if(r.ok){$('token-section').hidden=true;$('admin-interface').hidden=false;initApp();}
-  else{$('token-section').hidden=false;$('admin-interface').hidden=true;status($('token-status'),r.msg,'error');}
+  else{$('token-section').hidden=false;$('admin-interface').hidden=true;$('token-back').hidden=true;status($('token-status'),r.msg,'error');}
 }
 $('save-token').addEventListener('click',async()=>{
   const t=$('gh-token').value.trim();if(!t)return status($('token-status'),'Escribe el token','error');
   $('save-token').disabled=true;$('save-token').textContent='⏳ Validando…';
   const r=await validate(t);$('save-token').disabled=false;$('save-token').textContent='Validar y guardar';
-  if(r.ok){authToken=t;localStorage.setItem('zulri_admin_token',t);notify('Token guardado');checkToken();}else status($('token-status'),r.msg,'error');});
-$('change-token').addEventListener('click',()=>{$('admin-interface').hidden=true;$('token-section').hidden=false;$('gh-token').value=authToken;});
+  if(r.ok){authToken=t;localStorage.setItem('zulri_admin_token',t);notify('Token guardado');tokenFromConfig=false;checkToken();}else status($('token-status'),r.msg,'error');});
+$('change-token').addEventListener('click',()=>{tokenFromConfig=true;$('admin-interface').hidden=true;$('token-section').hidden=false;$('token-back').hidden=false;$('gh-token').value=authToken;history.pushState({token:true},'');scrollTo(0,0);});
+$('token-back').addEventListener('click',()=>{tokenFromConfig=false;$('token-section').hidden=true;$('admin-interface').hidden=false;$('token-back').hidden=true;if(history.state&&history.state.token)history.back();});
 function share(){const d={title:'ZulRi Admin',text:'Panel de administración de ZulRi Supermarket',url:location.href};
   if(navigator.share)navigator.share(d).catch(()=>{});
   else navigator.clipboard.writeText(location.href).then(()=>notify('Enlace copiado')).catch(()=>notify('No se pudo compartir','error'));}
 $('share-btn').addEventListener('click',share);$('share-btn-2').addEventListener('click',share);
-
-/* TABS */
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
@@ -487,7 +516,6 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   if(t.dataset.tab==='dep')loadUsers();
   if(t.dataset.tab==='logs')loadLogs();
   if(editOpen)closeEdit();}));
-
 async function initApp(){
   try{
     const d=await apiGet('data/products.json');
@@ -498,8 +526,6 @@ async function initApp(){
     fillCats();renderEditList();notify('Catálogo cargado ('+products.productos.length+')');
   }catch(e){notify('Error cargando datos','error');}
 }
-
-/* FOTOS */
 function renderPhotos(arr,car,cnt,btn){
   cnt.textContent=arr.length+' / '+MAX+' fotos';
   const pend=arr.filter(p=>p.indexOf('data:')===0).length;
@@ -524,8 +550,6 @@ function hook(input,arr,fn){$(input).addEventListener('change',e=>{
     .catch(err=>{notify('Error: '+err.message,'error');arr.splice(i,1);fn();});};rd.readAsDataURL(f);});
   e.target.value='';});}
 hook('add-image',addPhotos,rAdd);hook('edit-image',editPhotos,rEdit);
-
-/* PRODUCTOS */
 function photosOf(p){return Array.isArray(p.fotos)&&p.fotos.length?p.fotos:(p.foto?[p.foto]:[]);}
 function fillCats(){const c=[...new Set(products.productos.map(p=>p.categoria).filter(Boolean))].sort();const s=$('fcat'),v=s.value;
   s.innerHTML='<option value="">Todas las categorías</option>'+c.map(x=>'<option>'+x+'</option>').join('');if(c.indexOf(v)>=0)s.value=v;}
@@ -570,16 +594,17 @@ $('edit-save').addEventListener('click',async()=>{
   $('edit-save').disabled=true;
   try{const p=products.productos[i];
     products.productos[i]={id:p.id,nombre:n,precio:pr,precio_anterior:parseFloat($('edit-old-price').value)||null,categoria:c,disponible:$('edit-avail').value==='true',descripcion:$('edit-desc').value.trim(),fotos:editPhotos.slice(),foto:editPhotos[0]||'',destacado:false};
-    await saveProducts('Producto editado: '+n);notify('"'+n+'" actualizado');fillCats();closeEdit();
+    await saveProducts('Producto editado: '+n);notify('"'+n+'" actualizado');fillCats();closeEdit();if(history.state&&history.state.edit)history.back();
   }catch(e){notify('Error al guardar','error');}
   $('edit-save').disabled=false;});
-
 async function finalizeUndo(){if(!undoStash)return;const s=undoStash;undoStash=null;clearTimeout(undoTimer);
   for(const u of photosOf(s.product)){try{await deleteImage(u);}catch(e){}}}
-$('modal-cancel').addEventListener('click',()=>$('delete-modal').classList.remove('show'));
-$('delete-modal').addEventListener('click',e=>{if(e.target===$('delete-modal'))$('delete-modal').classList.remove('show');});
+function closeModal(){$('delete-modal').classList.remove('show');}
+$('modal-cancel').addEventListener('click',closeModal);
+$('modal-back').addEventListener('click',closeModal);
+$('delete-modal').addEventListener('click',e=>{if(e.target===$('delete-modal'))closeModal();});
 $('modal-confirm').addEventListener('click',async()=>{
-  $('delete-modal').classList.remove('show');if(!pending)return;const p=pending;pending=null;
+  closeModal();if(!pending)return;const p=pending;pending=null;
   if(p.t==='prod'){
     await finalizeUndo();const pr=products.productos[p.i];undoStash={product:pr,index:p.i};
     products.productos.splice(p.i,1);renderEditList();fillCats();
@@ -592,19 +617,19 @@ $('modal-confirm').addEventListener('click',async()=>{
     const u=users[p.i];users.splice(p.i,1);
     try{await apiPut('data/users.json',users,'Eliminar dependiente');await addLog('Dependiente eliminado',u.username);notify('Dependiente eliminado');renderUsers();}catch(e){notify('Error al eliminar','error');}
   }else if(p.t==='log'){
+    if(p.id==='ALL'){logs=[];try{await apiPut('data/logs.json',[],'Clear logs');renderLogs();notify('Historial borrado');}catch(e){notify('Error al borrar','error');}return;}
     logs=logs.filter(l=>l.id!==p.id);
     try{await apiPut('data/logs.json',logs,'Borrar notificación');renderLogs();notify('Notificación borrada');}catch(e){notify('Error al borrar','error');}
   }});
-
-/* DEPENDIENTES */
 async function loadUsers(){try{users=await apiGet('data/users.json')||[];renderUsers();}catch(e){notify('Error cargando dependientes','error');}}
 function renderUsers(){
   const l=$('dep-list');if(!users.length){l.innerHTML='<p class="muted">Sin dependientes</p>';return;}
   l.innerHTML=users.map((u,i)=>'<div class="list-item"><div class="list-thumb">👤</div><div class="list-info"><h4>'+u.username+'</h4><p>Contraseña: ••••••••</p></div><div class="list-actions"><button class="btn azul btn-small" data-ue="'+i+'">✏️</button><button class="btn danger btn-small" data-ud="'+i+'">🗑</button></div></div>').join('');
-  l.querySelectorAll('[data-ue]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.ue;$('dep-edit-idx').value=i;$('dep-name').value=users[i].username;$('dep-pass').value='';$('dep-form-title').textContent='✏️ Cambiar contraseña';$('dep-cancel').hidden=false;scrollTo(0,0);}));
+  l.querySelectorAll('[data-ue]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.ue;$('dep-edit-idx').value=i;$('dep-name').value=users[i].username;$('dep-pass').value='';$('dep-form-title').textContent='✏️ Cambiar contraseña';$('dep-back').hidden=false;history.pushState({dep:true},'');scrollTo(0,0);}));
   l.querySelectorAll('[data-ud]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.ud;pending={t:'user',i};$('modal-title').textContent='¿Eliminar dependiente?';$('modal-text').textContent='Se eliminará a "'+users[i].username+'". No podrá entrar más.';$('delete-modal').classList.add('show');}));
 }
-$('dep-cancel').addEventListener('click',()=>{$('dep-edit-idx').value='';$('dep-form-title').textContent='➕ Crear dependiente';$('dep-cancel').hidden=true;$('dep-name').value='';$('dep-pass').value='';});
+function depReset(){$('dep-edit-idx').value='';$('dep-form-title').textContent='➕ Crear dependiente';$('dep-back').hidden=true;$('dep-name').value='';$('dep-pass').value='';}
+$('dep-back').addEventListener('click',()=>{depReset();if(history.state&&history.state.dep)history.back();});
 $('dep-save').addEventListener('click',async()=>{
   const u=$('dep-name').value.trim().toLowerCase(),p=$('dep-pass').value;
   if(!u||p.length<4)return status($('dep-status'),'Usuario y contraseña (mín 4)','error');
@@ -615,11 +640,9 @@ $('dep-save').addEventListener('click',async()=>{
     if(isE){users[+$('dep-edit-idx').value].password=h;await addLog('Contraseña actualizada',u);}
     else{users.push({username:u,password:h});await addLog('Dependiente creado',u);}
     await apiPut('data/users.json',users,isE?'Update user':'New user');
-    notify(isE?'Contraseña actualizada':'Dependiente creado');$('dep-cancel').click();renderUsers();
+    notify(isE?'Contraseña actualizada':'Dependiente creado');depReset();renderUsers();if(isE&&history.state&&history.state.dep)history.back();
   }catch(e){notify('Error al guardar','error');}
   $('dep-save').disabled=false;});
-
-/* LOGS */
 async function loadLogs(){try{logs=await apiGet('data/logs.json')||[];renderLogs();}catch(e){notify('Error cargando historial','error');}}
 function renderLogs(){
   const l=$('logs-list');if(!logs.length){l.innerHTML='<p class="muted">Sin actividad</p>';return;}
@@ -627,10 +650,12 @@ function renderLogs(){
   l.querySelectorAll('[data-lid]').forEach(b=>b.addEventListener('click',()=>{pending={t:'log',id:+b.dataset.lid};$('modal-title').textContent='¿Borrar notificación?';$('modal-text').textContent='Se quitará del historial.';$('delete-modal').classList.add('show');}));
 }
 $('logs-clear').addEventListener('click',()=>{pending={t:'log',id:'ALL'};$('modal-title').textContent='¿Borrar todo el historial?';$('modal-text').textContent='Se eliminarán todas las notificaciones.';$('delete-modal').classList.add('show');});
-const _mc=$('modal-confirm');
-_mc.addEventListener('click',async()=>{if(pending&&pending.t==='log'&&pending.id==='ALL'){logs=[];try{await apiPut('data/logs.json',[],'Clear logs');renderLogs();notify('Historial borrado');}catch(e){notify('Error al borrar','error');}pending=null;}});
-
-addEventListener('popstate',()=>{if(editOpen)closeEdit();});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+addEventListener('popstate',()=>{
+  if(editOpen){closeEdit();return;}
+  if(tokenFromConfig){tokenFromConfig=false;$('token-section').hidden=true;$('admin-interface').hidden=false;$('token-back').hidden=true;return;}
+  if(!$('dep-back').hidden){depReset();}
+});
 rAdd();route();
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
