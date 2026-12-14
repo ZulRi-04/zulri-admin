@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.png" type="image/png">
 <link rel="apple-touch-icon" href="logo.png">
-<link rel="stylesheet" href="css/styles.css?v=21">
+<link rel="stylesheet" href="css/styles.css?v=22">
 <style>
 .install-screen{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center}
 .install-screen.hidden{display:none}
@@ -49,12 +49,18 @@
 .photo-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--bg-elevated)}
 .photo-btn .icon{font-size:1.3rem}
 .photo-counter{font-size:.8rem;color:var(--text-muted);margin-top:8px}
+.photo-hint{font-size:.75rem;color:var(--text-muted);margin-top:4px;font-style:italic}
 .photo-carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0;margin-top:12px}
 .photo-carousel::-webkit-scrollbar{display:none}
 .photo-item{flex:0 0 auto;width:140px;position:relative;scroll-snap-align:start}
 .photo-item img{width:140px;height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--border)}
-.photo-remove{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;border:0;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:background .3s}
-.photo-remove:hover{background:rgba(255,59,48,.9)}
+.photo-order{position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.photo-controls{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.photo-ctrl-btn{width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;border:0;cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.photo-ctrl-btn:hover{background:var(--accent)}
+.photo-ctrl-btn:disabled{opacity:.3;cursor:not-allowed}
+.photo-remove{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:rgba(255,59,48,.9);color:#fff;border:0;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.photo-remove:hover{background:rgba(200,30,20,1)}
 .product-list{display:flex;flex-direction:column;gap:12px}
 .product-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}
 .product-thumb{width:60px;height:60px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--bg)}
@@ -92,6 +98,11 @@
 .toggle-slider::before{content:"";position:absolute;height:22px;width:22px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
 .toggle input:checked + .toggle-slider{background:var(--accent)}
 .toggle input:checked + .toggle-slider::before{transform:translateX(24px)}
+/* Toast de notificación global */
+.global-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:500;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--text);padding:14px 22px;border-radius:14px;font-size:.92rem;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;align-items:center;gap:10px;max-width:90%;animation:toastDown .35s cubic-bezier(.2,.8,.25,1)}
+.global-toast.success{border-color:var(--success);background:rgba(52,199,89,.1)}
+.global-toast.error{border-color:var(--danger);background:rgba(255,59,48,.1)}
+@keyframes toastDown{from{transform:translate(-50%,-20px);opacity:0}}
 </style>
 </head>
 <body>
@@ -180,6 +191,7 @@
           <label>Fotos del producto (hasta 5)</label>
           <input type="file" id="add-image" accept="image/*" multiple hidden>
           <label for="add-image" class="photo-btn"><span class="icon">📷</span> Agregar fotos</label>
+          <div class="photo-hint">Usa ↑↓ para reordenar. La primera foto será la principal.</div>
           <div class="photo-counter" id="add-photo-counter"></div>
           <div class="photo-carousel" id="add-photo-carousel"></div>
         </div>
@@ -244,6 +256,7 @@
             <label>Fotos del producto (hasta 5)</label>
             <input type="file" id="edit-image" accept="image/*" multiple hidden>
             <label for="edit-image" class="photo-btn"><span class="icon">📷</span> Agregar más fotos</label>
+            <div class="photo-hint">Usa ↑↓ para reordenar. La primera foto será la principal.</div>
             <div class="photo-counter" id="edit-photo-counter"></div>
             <div class="photo-carousel" id="edit-photo-carousel"></div>
           </div>
@@ -314,7 +327,7 @@
 <div class="modal-overlay" id="delete-modal">
   <div class="modal">
     <div class="modal-icon">🗑️</div>
-    <div class="modal-title">¿Eliminar producto?</div>
+    <div class="modal-title" id="delete-modal-title">¿Eliminar producto?</div>
     <div class="modal-text" id="delete-modal-text">Esta acción no se puede deshacer.</div>
     <div class="modal-actions">
       <button class="btn ghost" id="delete-cancel">Cancelar</button>
@@ -322,6 +335,8 @@
     </div>
   </div>
 </div>
+
+<div id="global-toast-container"></div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -333,6 +348,8 @@ document.addEventListener('DOMContentLoaded', function() {
   let editPhotos = [];
   let authToken = localStorage.getItem('zulri_admin_token') || '';
   let pendingDeleteIndex = null;
+  let pendingDeleteType = null;
+  let editFormOpen = false;
 
   const savedDarkMode = localStorage.getItem('zulri_dark_mode') === 'true';
   if (savedDarkMode) applyDarkMode(true);
@@ -377,9 +394,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const tokenStatus = document.getElementById('token-status');
   const deleteModal = document.getElementById('delete-modal');
+  const deleteModalTitle = document.getElementById('delete-modal-title');
   const deleteModalText = document.getElementById('delete-modal-text');
   const deleteCancelBtn = document.getElementById('delete-cancel');
   const deleteConfirmBtn = document.getElementById('delete-confirm');
+  const toastContainer = document.getElementById('global-toast-container');
+
+  // ===== NOTIFICACIÓN GLOBAL =====
+  function notify(message, type) {
+    const toast = document.createElement('div');
+    toast.className = 'global-toast ' + (type || 'success');
+    const icon = type === 'error' ? '❌' : '✓';
+    toast.innerHTML = '<span style="font-size:1.1rem">' + icon + '</span><span>' + message + '</span>';
+    toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(-50%) translateY(-20px)';
+      toast.style.transition = 'all .3s';
+      setTimeout(() => toast.remove(), 300);
+    }, 3500);
+  }
 
   function applyDarkMode(isDark) {
     const root = document.documentElement;
@@ -413,6 +447,7 @@ document.addEventListener('DOMContentLoaded', function() {
       tab.classList.add('active');
       document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
       if (tab.dataset.tab === 'edit') renderEditList();
+      if (editFormOpen) closeEditForm();
     });
   });
 
@@ -420,6 +455,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const isDark = darkModeToggle.checked;
     localStorage.setItem('zulri_dark_mode', isDark ? 'true' : 'false');
     applyDarkMode(isDark);
+    notify(isDark ? 'Modo oscuro activado' : 'Modo claro activado', 'success');
   });
 
   // Botón compartir (header)
@@ -429,30 +465,19 @@ document.addEventListener('DOMContentLoaded', function() {
       const shareData = { title: 'ZulRi Admin', text: 'Panel de administración de ZulRi Supermarket', url: window.location.href };
       try {
         if (navigator.share) { await navigator.share(shareData); }
-        else { await navigator.clipboard.writeText(window.location.href); showTokenStatus('🔗 Enlace copiado', 'success'); }
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          try { await navigator.clipboard.writeText(window.location.href); showTokenStatus('🔗 Enlace copiado', 'success'); }
-          catch { showTokenStatus('No se pudo compartir', 'error'); }
-        }
-      }
+        else { await navigator.clipboard.writeText(window.location.href); notify('🔗 Enlace copiado', 'success'); }
+      } catch (err) { if (err.name !== 'AbortError') notify('No se pudo compartir', 'error'); }
     });
   }
 
-  // Botón compartir (config)
   const shareBtnConfig = document.getElementById('share-btn-config');
   if (shareBtnConfig) {
     shareBtnConfig.addEventListener('click', async () => {
       const shareData = { title: 'ZulRi Admin', text: 'Panel de administración de ZulRi Supermarket', url: window.location.href };
       try {
         if (navigator.share) { await navigator.share(shareData); }
-        else { await navigator.clipboard.writeText(window.location.href); showTokenStatus('🔗 Enlace copiado', 'success'); }
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          try { await navigator.clipboard.writeText(window.location.href); showTokenStatus('🔗 Enlace copiado', 'success'); }
-          catch { showTokenStatus('No se pudo compartir', 'error'); }
-        }
-      }
+        else { await navigator.clipboard.writeText(window.location.href); notify('🔗 Enlace copiado', 'success'); }
+      } catch (err) { if (err.name !== 'AbortError') notify('No se pudo compartir', 'error'); }
     });
   }
 
@@ -495,8 +520,9 @@ document.addEventListener('DOMContentLoaded', function() {
       authToken = token;
       localStorage.setItem('zulri_admin_token', authToken);
       showTokenStatus(result.message, 'success');
+      notify('Token guardado correctamente', 'success');
       setTimeout(() => { showInterface(true); loadProducts(); }, 1500);
-    } else { showTokenStatus(result.message, 'error'); }
+    } else { showTokenStatus(result.message, 'error'); notify(result.message, 'error'); }
   });
 
   changeTokenBtn.addEventListener('click', () => {
@@ -521,7 +547,8 @@ document.addEventListener('DOMContentLoaded', function() {
       const clean = raw.replace(/^\uFEFF/, '').replace(/^\s+/, '');
       const json = JSON.parse(clean);
       products = json.productos || [];
-    } catch (error) { console.error(error); }
+      notify('Catálogo cargado (' + products.length + ' productos)', 'success');
+    } catch (error) { console.error(error); notify('Error al cargar catálogo', 'error'); }
   }
 
   function renderEditList() {
@@ -549,19 +576,55 @@ document.addEventListener('DOMContentLoaded', function() {
     renderEditPhotos();
     editListView.hidden = true;
     editFormView.hidden = false;
+    editFormOpen = true;
+    history.pushState({editForm: true}, '');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeEditForm() {
+    editFormView.hidden = true;
+    editListView.hidden = false;
+    editPhotos = [];
+    editFormOpen = false;
   }
 
   function renderEditPhotos() {
     editPhotoCounter.textContent = editPhotos.length + ' / ' + MAX_PHOTOS + ' fotos';
-    editPhotoCarousel.innerHTML = editPhotos.map((url, i) => '<div class="photo-item"><img src="' + url + '" alt="Foto ' + (i+1) + '"><button class="photo-remove" data-rm="' + i + '">✕</button></div>').join('');
-    editPhotoCarousel.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { editPhotos.splice(parseInt(b.dataset.rm), 1); renderEditPhotos(); }));
+    editPhotoCarousel.innerHTML = editPhotos.map((url, i) => '<div class="photo-item"><span class="photo-order">' + (i+1) + '</span><img src="' + url + '" alt="Foto ' + (i+1) + '"><div class="photo-controls"><button class="photo-ctrl-btn" data-up="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button><button class="photo-ctrl-btn" data-down="' + i + '" ' + (i === editPhotos.length - 1 ? 'disabled' : '') + '>↓</button></div><button class="photo-remove" data-rm="' + i + '">✕</button></div>').join('');
+    editPhotoCarousel.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => removeEditPhoto(parseInt(b.dataset.rm))));
+    editPhotoCarousel.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const i = parseInt(b.dataset.up); if (i > 0) { const tmp = editPhotos[i-1]; editPhotos[i-1] = editPhotos[i]; editPhotos[i] = tmp; renderEditPhotos(); } }));
+    editPhotoCarousel.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => { const i = parseInt(b.dataset.down); if (i < editPhotos.length - 1) { const tmp = editPhotos[i+1]; editPhotos[i+1] = editPhotos[i]; editPhotos[i] = tmp; renderEditPhotos(); } }));
+  }
+
+  async function removeEditPhoto(index) {
+    const url = editPhotos[index];
+    editPhotos.splice(index, 1);
+    renderEditPhotos();
+    // Si es una foto de GitHub, eliminarla del repo
+    if (url && url.includes('raw.githubusercontent.com')) {
+      try { await deleteImageFromGithub(url); notify('Foto eliminada del servidor', 'success'); }
+      catch (e) { console.error(e); }
+    }
+  }
+
+  async function deleteImageFromGithub(url) {
+    const path = url.replace('https://raw.githubusercontent.com/' + CONFIG.user + '/' + CONFIG.repo + '/' + CONFIG.branch + '/', '');
+    const getRes = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/' + path + '?ref=' + CONFIG.branch + '&t=' + Date.now(), { headers: { 'Authorization': 'token ' + authToken } });
+    if (!getRes.ok) return;
+    const { sha } = await getRes.json();
+    const delRes = await fetch('https://api.github.com/repos/' + CONFIG.user + '/' + CONFIG.repo + '/contents/' + path, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'token ' + authToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Eliminar foto', sha: sha, branch: CONFIG.branch })
+    });
+    if (!delRes.ok) throw new Error('No se pudo eliminar la foto del servidor');
   }
 
   editBackBtn.addEventListener('click', () => {
-    editFormView.hidden = true;
-    editListView.hidden = false;
-    editPhotos = [];
+    closeEditForm();
+    if (window.history.state && window.history.state.editForm) {
+      history.back();
+    }
   });
 
   editImageInput.addEventListener('change', e => {
@@ -596,32 +659,48 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     products[idx] = { id: p.id, nombre: name, precio: price, precio_anterior: oldPrice, categoria: category, descripcion: desc, fotos: finalPhotos, foto: finalPhotos[0] || '', disponible: available, destacado: false };
     await saveProducts();
-    editBackBtn.click();
+    notify('✓ Producto "' + name + '" actualizado correctamente', 'success');
+    closeEditForm();
   });
 
   function askDelete(index) {
     const p = products[index]; if (!p) return;
     pendingDeleteIndex = index;
+    pendingDeleteType = 'product';
+    deleteModalTitle.textContent = '¿Eliminar producto?';
     deleteModalText.textContent = 'Se eliminará "' + p.nombre + '" del catálogo. Esta acción no se puede deshacer.';
     deleteModal.classList.add('show');
   }
 
-  deleteCancelBtn.addEventListener('click', () => { deleteModal.classList.remove('show'); pendingDeleteIndex = null; });
+  deleteCancelBtn.addEventListener('click', () => { deleteModal.classList.remove('show'); pendingDeleteIndex = null; pendingDeleteType = null; });
   deleteConfirmBtn.addEventListener('click', async () => {
     deleteModal.classList.remove('show');
     if (pendingDeleteIndex !== null) {
-      const idx = pendingDeleteIndex; pendingDeleteIndex = null;
+      const idx = pendingDeleteIndex;
+      const p = products[idx];
+      pendingDeleteIndex = null;
+      pendingDeleteType = null;
+      // Eliminar fotos de GitHub
+      const photos = Array.isArray(p.fotos) ? p.fotos : (p.foto ? [p.foto] : []);
+      for (const url of photos) {
+        if (url && url.includes('raw.githubusercontent.com')) {
+          try { await deleteImageFromGithub(url); } catch (e) { console.error(e); }
+        }
+      }
       products.splice(idx, 1);
       await saveProducts();
       renderEditList();
+      notify('✓ Producto "' + p.nombre + '" eliminado', 'success');
     }
   });
-  deleteModal.addEventListener('click', e => { if (e.target === deleteModal) { deleteModal.classList.remove('show'); pendingDeleteIndex = null; } });
+  deleteModal.addEventListener('click', e => { if (e.target === deleteModal) { deleteModal.classList.remove('show'); pendingDeleteIndex = null; pendingDeleteType = null; } });
 
   function renderAddPhotos() {
     addPhotoCounter.textContent = addPhotos.length + ' / ' + MAX_PHOTOS + ' fotos';
-    addPhotoCarousel.innerHTML = addPhotos.map((url, i) => '<div class="photo-item"><img src="' + url + '" alt="Foto ' + (i+1) + '"><button class="photo-remove" data-rm="' + i + '">✕</button></div>').join('');
+    addPhotoCarousel.innerHTML = addPhotos.map((url, i) => '<div class="photo-item"><span class="photo-order">' + (i+1) + '</span><img src="' + url + '" alt="Foto ' + (i+1) + '"><div class="photo-controls"><button class="photo-ctrl-btn" data-up="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button><button class="photo-ctrl-btn" data-down="' + i + '" ' + (i === addPhotos.length - 1 ? 'disabled' : '') + '>↓</button></div><button class="photo-remove" data-rm="' + i + '">✕</button></div>').join('');
     addPhotoCarousel.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { addPhotos.splice(parseInt(b.dataset.rm), 1); renderAddPhotos(); }));
+    addPhotoCarousel.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const i = parseInt(b.dataset.up); if (i > 0) { const tmp = addPhotos[i-1]; addPhotos[i-1] = addPhotos[i]; addPhotos[i] = tmp; renderAddPhotos(); } }));
+    addPhotoCarousel.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => { const i = parseInt(b.dataset.down); if (i < addPhotos.length - 1) { const tmp = addPhotos[i+1]; addPhotos[i+1] = addPhotos[i]; addPhotos[i] = tmp; renderAddPhotos(); } }));
   }
 
   addImageInput.addEventListener('change', e => {
@@ -670,6 +749,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     products.push({ id, nombre: name, precio: price, precio_anterior: oldPrice, categoria: category, descripcion: desc, fotos: finalPhotos, foto: finalPhotos[0] || '', disponible: available, destacado: false });
     await saveProducts();
+    notify('✓ Producto "' + name + '" agregado correctamente', 'success');
     addName.value = ''; addPrice.value = ''; addOldPrice.value = '';
     addCategory.value = ''; addAvailable.value = 'true'; addDesc.value = '';
     addPhotos = []; renderAddPhotos();
@@ -713,8 +793,17 @@ document.addEventListener('DOMContentLoaded', function() {
     isSaving = false;
     showStatus(addStatus, '❌ Error: ' + (lastError ? lastError.message : 'desconocido'), 'error');
     showStatus(editStatus, '❌ Error: ' + (lastError ? lastError.message : 'desconocido'), 'error');
+    notify('❌ Error al guardar: ' + (lastError ? lastError.message : 'desconocido'), 'error');
     console.error(lastError);
   }
+
+  // Botón atrás del teléfono
+  window.addEventListener('popstate', e => {
+    if (editFormOpen) {
+      e.preventDefault();
+      closeEditForm();
+    }
+  });
 
   checkToken();
 });
